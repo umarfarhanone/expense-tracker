@@ -668,3 +668,12 @@ input[type='date'], input[type='month'] { padding-right: 8px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Pay / part-pay inside the bills & income table */
+.pay-cell { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pay-progress { display: flex; flex-direction: column; min-width: 120px; }
+.pay-progress .progress { margin-top: 4px; }
+@media (max-width: 760px) {
+  .row-actions.always .mini-btn.ghost { display: inline-flex; }
+  .pay-cell { gap: 6px; }
+}

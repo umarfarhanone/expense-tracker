@@ -138,6 +138,16 @@ function useEverything(rng: Rng) {
     typeInto('#rec-start', toISO(randomDate(rng, 2024, 2030)));
     submit('rec-form');
     expect($('.form-error')).toBeNull();
+    // Part-pay, then pay the rest of, the next due date of a bill / income.
+    const partBtn = $('.pay-cell .mini-btn.ghost');
+    if (partBtn) {
+      fireEvent.click(partBtn);
+      typeInto('#tx-amount', '1');
+      submit('tx-form');
+      expect($('.modal'), 'part payment saved').toBeNull();
+      const fullBtn = $('.pay-cell .mini-btn:not(.ghost)');
+      if (fullBtn && rng.chance(0.5)) fireEvent.click(fullBtn);
+    }
     const sw = $('.switch');
     if (sw) {
       fireEvent.click(sw);
@@ -290,6 +300,28 @@ describe('the whole app, clicked through end to end', () => {
     const ms = performance.now() - t0;
     console.log(`25,000 transactions: visited every page in ${Math.round(ms)} ms`);
     expectHealthy('big data');
+    expect(errors).toEqual([]);
+  });
+});
+
+describe('bills: part payments', () => {
+  it('records part of a bill, shows progress, then paying the rest settles it', () => {
+    setNow(new Date(2027, 0, 3));
+    const d = ops.addRecurring(emptyData(), { kind: 'expense', name: 'Rafay loan', amount: 5000, frequency: 'monthly', startDate: '2027-01-01', category: 'Subscriptions', active: true });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(ops.setBalance(d, 10000)));
+    window.location.hash = '#/expenses';
+    render(<App />);
+    fireEvent.click($('.pay-cell .mini-btn.ghost')!);
+    expect(($('#tx-amount') as HTMLInputElement).value).toBe('5000');
+    typeInto('#tx-amount', '2000');
+    submit('tx-form');
+    expect(text('.pay-cell')).toContain('Rs 2,000 of Rs 5,000 paid');
+    fireEvent.click($('.pay-cell .mini-btn:not(.ghost)')!); // pays the remaining 3,000
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
+    expect(saved.transactions.map((t: { amount: number }) => t.amount).sort()).toEqual([2000, 3000]);
+    expect(ops.balanceOf(saved)).toBe(5000);
+    // January is settled, so the next one is February.
+    expect(text('.rec-table tbody tr')).toContain('1 Feb');
     expect(errors).toEqual([]);
   });
 });

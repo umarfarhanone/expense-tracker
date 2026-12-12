@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { Plus, Receipt, Wallet } from 'lucide-react';
+import { Check, Plus, Receipt, Wallet } from 'lucide-react';
+import { useSettle } from '../components/settle';
 import { Card, CategoryIcon, Empty, Segmented, Stat, Switch } from '../components/ui';
 import { useUI } from '../components/uiContext';
 import { FREQUENCY_SUFFIX, SUBSCRIPTIONS } from '../lib/categories';
 import { isOnce, useFinance } from '../lib/finance';
-import { diffDays, endOfMonth, fmtDate, startOfMonth, toISO } from '../lib/dates';
+import { addDays, diffDays, endOfMonth, fmtDate, startOfMonth, toISO } from '../lib/dates';
 import { fmt } from '../lib/money';
-import { monthlyEquivalent, nextDue, occurrences, paidKey } from '../lib/schedule';
+import { monthlyEquivalent, occurrences, paidKey, schedule, type Occurrence } from '../lib/schedule';
 import { useStore } from '../lib/store';
 import type { Kind, Recurring } from '../lib/types';
 
@@ -16,6 +17,7 @@ export default function RecurringPage({ kind }: { kind: Kind }) {
   const { data, updateRecurring } = useStore();
   const ui = useUI();
   const f = useFinance();
+  const settle = useSettle();
   const [filter, setFilter] = useState<Filter>('all');
 
   const isIncome = kind === 'income';
@@ -40,6 +42,12 @@ export default function RecurringPage({ kind }: { kind: Kind }) {
   const pending = thisMonth.reduce((a, o) => a + o.remaining, 0);
   const subs = active.filter((r) => r.category === SUBSCRIPTIONS);
   const passiveMonthly = active.filter((r) => r.passive).reduce((a, r) => a + monthlyEquivalent(r), 0);
+
+  /** The due date to pay next: the oldest unpaid one from this month on (can be paid ahead). */
+  function current(r: Recurring): Occurrence | null {
+    if (!r.active) return null;
+    return schedule([r], f.paid, startOfMonth(f.today), addDays(f.today, 400)).find((o) => !o.paid) ?? null;
+  }
 
   /** Status of this month's due date(s) for r. */
   function status(r: Recurring): { label: string; tone: 'good' | 'warn' | 'bad' | 'neutral' } {
@@ -102,7 +110,11 @@ export default function RecurringPage({ kind }: { kind: Kind }) {
               <tbody>
                 {items.map((r) => {
                   const s = status(r);
-                  const next = r.active ? nextDue(r, f.paid, startOfMonth(f.today)) : null;
+                  const o = current(r);
+                  const next = o?.date ?? null;
+                  const partial = !!o && o.paidAmount > 0;
+                  // This month's already settled: don't offer to pay next month's from here.
+                  const canPay = !!o && (partial || s.tone !== 'good');
                   return (
                     <tr key={r.id} className={r.active ? '' : 'inactive'} onClick={() => ui.openRecurring(kind, r)}>
                       <td>
@@ -120,7 +132,30 @@ export default function RecurringPage({ kind }: { kind: Kind }) {
                         <span className="row-sub">{FREQUENCY_SUFFIX[r.frequency]}</span>
                       </td>
                       <td className="hide-sm muted">{next ? fmtDate(next, next.getFullYear() !== f.today.getFullYear()) : '—'}</td>
-                      <td><span className={`chip ${s.tone}`}>{s.label}</span></td>
+                      <td onClick={(e) => canPay && e.stopPropagation()}>
+                        <div className="pay-cell">
+                          {partial && o ? (
+                            <span className="pay-progress">
+                              <span className="row-sub">{fmt(o.paidAmount)} of {fmt(o.r.amount)} {isIncome ? 'received' : 'paid'}</span>
+                              <span className="progress" aria-label={`${Math.round((o.paidAmount / o.r.amount) * 100)}% ${isIncome ? 'received' : 'paid'}`}>
+                                <span style={{ width: `${(o.paidAmount / o.r.amount) * 100}%` }} />
+                              </span>
+                            </span>
+                          ) : (
+                            <span className={`chip ${s.tone}`}>{s.label}</span>
+                          )}
+                          {canPay && o && (
+                            <span className="row-actions always">
+                              <button type="button" className="mini-btn" onClick={() => settle.full(o)} title={`${fmt(o.remaining)} for ${fmtDate(o.iso, true)}`}>
+                                <Check size={13} strokeWidth={2.6} /> {isIncome ? 'Received' : 'Paid'}
+                              </button>
+                              <button type="button" className="mini-btn ghost" onClick={() => settle.partial(o)} title={`Record part of the ${fmtDate(o.iso, true)} ${isIncome ? 'income' : 'payment'}`}>
+                                Part
+                              </button>
+                            </span>
+                          )}
+                        </div>
+                      </td>
                       <td className="right hide-sm" onClick={(e) => e.stopPropagation()}>
                         <Switch checked={r.active} onChange={(v) => updateRecurring({ ...r, active: v })} label={`${r.name} active`} />
                       </td>
@@ -133,7 +168,7 @@ export default function RecurringPage({ kind }: { kind: Kind }) {
         )}
       </Card>
       <p className="muted small page-note">
-        Mark items as {isIncome ? 'received' : 'paid'} from the dashboard&rsquo;s &ldquo;Coming up&rdquo; list: that records the transaction and updates your balance.
+        &ldquo;{isIncome ? 'Received' : 'Paid'}&rdquo; records the next due date in full; &ldquo;Part&rdquo; records only some of it, and the rest stays due. Both update your balance.
       </p>
     </div>
   );
