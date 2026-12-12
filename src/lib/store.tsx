@@ -56,7 +56,7 @@ interface Cloud {
   lastSynced: number | null;
   error: string | null;
   signIn: (email: string, password: string) => Promise<string | null>;
-  signUp: (email: string, password: string) => Promise<string | null>;
+  signUp: (email: string, password: string, name?: string) => Promise<string | null>;
   signOut: () => Promise<void>;
   syncNow: () => void;
   /** False until the saved login has been checked (avoids flashing the login screen). */
@@ -201,6 +201,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     };
   }, [userId, sync]);
 
+  const signupName = typeof session?.user.user_metadata?.name === 'string' ? session.user.user_metadata.name.trim() : '';
+  useEffect(() => {
+    if (signupName) setData((d) => (d.settings.userName.trim() ? d : ops.updateSettings(d, { userName: signupName })));
+  }, [signupName]);
+
   const cloud = useMemo<Cloud>(
     () => ({
       configured: !!supabase,
@@ -213,9 +218,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         return error ? error.message : null;
       },
-      signUp: async (email, password) => {
+      signUp: async (email, password, name) => {
         if (!supabase) return 'Cloud sync is not set up.';
-        const { data: res, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } });
+        const { data: res, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: location.origin + location.pathname, data: name ? { name } : undefined },
+        });
         if (error) return error.message;
         return res.session ? null : 'CHECK_EMAIL';
       },

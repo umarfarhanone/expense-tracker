@@ -5,7 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 /** A pretend Supabase: one account, sessions in memory, sync just echoes the data back. */
 const auth = vi.hoisted(() => {
   type Cb = (event: string, s: unknown) => void;
-  const state = { session: null as null | { user: { id: string; email: string } }, cbs: [] as Cb[], confirm: false, signedOut: 0 };
+  const state = { session: null as null | { user: { id: string; email: string; user_metadata?: Record<string, unknown> } }, cbs: [] as Cb[], confirm: false, signedOut: 0 };
   const emit = (event: string) => state.cbs.forEach((cb) => cb(event, state.session));
   return { state, emit };
 });
@@ -25,9 +25,9 @@ vi.mock('../src/lib/cloud', () => {
         emit('SIGNED_IN');
         return { error: null };
       },
-      signUp: async ({ email }: { email: string }) => {
+      signUp: async ({ email, options }: { email: string; options?: { data?: Record<string, unknown> } }) => {
         if (state.confirm) return { data: { session: null }, error: null };
-        state.session = { user: { id: 'u2', email } };
+        state.session = { user: { id: 'u2', email, user_metadata: options?.data ?? {} } };
         emit('SIGNED_IN');
         return { data: { session: state.session }, error: null };
       },
@@ -103,10 +103,42 @@ describe('login screen', () => {
     render(<App />);
     await flush();
     fireEvent.click([...document.querySelectorAll('.login-seg button')][1]);
+    type('#login-name', 'Umar');
     type('#login-email', 'new@example.com');
     type('#login-pass', 'a-good-password');
+    type('#login-pass2', 'a-good-password');
     await act(async () => { fireEvent.submit($('.login form')!); });
-    expect($('.form-msg')?.textContent).toMatch(/confirmation email/);
+    expect($('.form-msg')?.textContent).toMatch(/confirmation link to new@example.com/);
+    // Back on Sign in, ready for after they confirm.
+    expect($('#login-name')).toBeNull();
+    expect(($('#login-email') as HTMLInputElement).value).toBe('new@example.com');
+  });
+
+  it('create account asks for name, email, password and confirm password', async () => {
+    render(<App />);
+    await flush();
+    expect($('#login-name')).toBeNull();
+    expect($('#login-pass2')).toBeNull();
+    fireEvent.click([...document.querySelectorAll('.login-seg button')][1]);
+    expect($('#login-name')).not.toBeNull();
+    expect($('#login-pass2')).not.toBeNull();
+
+    type('#login-email', 'new@example.com');
+    type('#login-pass', 'a-good-password');
+    type('#login-pass2', 'a-good-password');
+    await act(async () => { fireEvent.submit($('.login form')!); });
+    expect($('.form-error')?.textContent).toBe('Enter your name.');
+
+    type('#login-name', '  Umar  ');
+    type('#login-pass2', 'a-different-one');
+    await act(async () => { fireEvent.submit($('.login form')!); });
+    expect($('.form-error')?.textContent).toMatch(/don't match/);
+
+    type('#login-pass2', 'a-good-password');
+    await act(async () => { fireEvent.submit($('.login form')!); });
+    await flush();
+    expect($('#login-email')).toBeNull();
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).settings.userName).toBe('Umar');
   });
 
   it('signing out clears this device and goes back to the login screen', async () => {

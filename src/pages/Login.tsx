@@ -12,6 +12,8 @@ export default function Login({ setNewPassword = false }: { setNewPassword?: boo
   const [mode, setMode] = useState<Mode>(setNewPassword ? 'newpass' : 'in');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [name, setName] = useState('');
+  const [confirmPass, setConfirmPass] = useState('');
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ text: string; error?: boolean } | null>(null);
@@ -24,8 +26,10 @@ export default function Login({ setNewPassword = false }: { setNewPassword?: boo
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setMsg(null);
+    if (mode === 'up' && !name.trim()) return setMsg({ text: 'Enter your name.', error: true });
     if (mode !== 'newpass' && !EMAIL_RE.test(email.trim())) return setMsg({ text: 'Enter a valid email address.', error: true });
     if (mode !== 'forgot' && password.length < 8) return setMsg({ text: 'Use a password of at least 8 characters.', error: true });
+    if ((mode === 'up' || mode === 'newpass') && password !== confirmPass) return setMsg({ text: "The two passwords don't match.", error: true });
     setBusy(true);
     try {
       if (mode === 'forgot') {
@@ -35,8 +39,13 @@ export default function Login({ setNewPassword = false }: { setNewPassword?: boo
         const err = await cloud.updatePassword(password);
         setMsg(err ? { text: err, error: true } : { text: 'Password changed.' });
       } else {
-        const err = mode === 'in' ? await cloud.signIn(email.trim(), password) : await cloud.signUp(email.trim(), password);
-        if (err === 'CHECK_EMAIL') setMsg({ text: 'Account created. Open the confirmation email we sent, then sign in here.' });
+        const err = mode === 'in' ? await cloud.signIn(email.trim(), password) : await cloud.signUp(email.trim(), password, name.trim());
+        if (err === 'CHECK_EMAIL') {
+          setMsg({ text: `Account created. We sent a confirmation link to ${email.trim()}: open it (check spam too), then sign in here.` });
+          setMode('in');
+          setPassword('');
+          setConfirmPass('');
+        }
         else if (err) setMsg({ text: friendly(err), error: true });
       }
     } catch {
@@ -49,7 +58,7 @@ export default function Login({ setNewPassword = false }: { setNewPassword?: boo
   const title = { in: 'Welcome back', up: 'Create your account', forgot: 'Reset your password', newpass: 'Choose a new password' }[mode];
   const sub = {
     in: 'Sign in to see your money on any device.',
-    up: 'Your data is saved to your account and synced to your phone and laptop.',
+    up: 'New here? Sign up once, then use the same email and password on your phone and laptop.',
     forgot: "Enter your email and we'll send you a reset link.",
     newpass: 'Enter a new password for your account.',
   }[mode];
@@ -76,6 +85,12 @@ export default function Login({ setNewPassword = false }: { setNewPassword?: boo
         )}
 
         <form className="form" onSubmit={submit} noValidate>
+          {mode === 'up' && (
+            <div className="field">
+              <label htmlFor="login-name">Your name</label>
+              <input id="login-name" type="text" autoComplete="name" autoCapitalize="words" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
+            </div>
+          )}
           {mode !== 'newpass' && (
             <div className="field">
               <label htmlFor="login-email">Email</label>
@@ -98,6 +113,12 @@ export default function Login({ setNewPassword = false }: { setNewPassword?: boo
                 </button>
               </div>
               {mode !== 'in' && <span className="hint">At least 8 characters.</span>}
+            </div>
+          )}
+          {(mode === 'up' || mode === 'newpass') && (
+            <div className="field">
+              <label htmlFor="login-pass2">Confirm password</label>
+              <input id="login-pass2" type={show ? 'text' : 'password'} autoComplete="new-password" value={confirmPass} onChange={(e) => setConfirmPass(e.target.value)} />
             </div>
           )}
 

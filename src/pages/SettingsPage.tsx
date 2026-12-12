@@ -52,7 +52,7 @@ function CloudCard() {
           </div>
           <div className="card-aside-row">
             <button type="button" className="btn" onClick={cloud.syncNow} disabled={cloud.status === 'syncing'}><RefreshCw size={16} /> Sync now</button>
-            <button type="button" className="btn btn-danger-ghost" onClick={() => confirm('Sign out on this device? Your data stays here and in your account.') && cloud.signOut()}><LogOut size={16} /> Sign out</button>
+            <button type="button" className="btn btn-danger-ghost" onClick={() => confirm('Sign out on this device? Your data is saved in your account and will come back when you sign in again.') && cloud.signOut()}><LogOut size={16} /> Sign out</button>
           </div>
         </div>
         <p className="muted small">Sign in with the same account on your phone and laptop: changes appear on both within seconds.</p>
