@@ -651,7 +651,6 @@ input[type='date'], input[type='month'] { padding-right: 8px; }
   .card-head .card-aside-row { width: 100%; justify-content: space-between; }
   .card-head .seg { overflow-x: auto; max-width: 100%; }
   .seg button { white-space: nowrap; }
-  .row-actions .mini-btn.ghost { display: none; }
   .fab {
     position: fixed; right: 18px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 31;
     display: grid; place-items: center; width: 54px; height: 54px; border-radius: 16px;
@@ -674,6 +673,54 @@ input[type='date'], input[type='month'] { padding-right: 8px; }
 .pay-progress { display: flex; flex-direction: column; min-width: 120px; }
 .pay-progress .progress { margin-top: 4px; }
 @media (max-width: 760px) {
-  .row-actions.always .mini-btn.ghost { display: inline-flex; }
   .pay-cell { gap: 6px; }
+}
+
+/* ============ Login ============ */
+.splash { min-height: 100dvh; background: var(--bg); }
+.login {
+  min-height: 100dvh; display: grid; place-items: center;
+  padding: max(24px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
+  background:
+    radial-gradient(1200px 500px at 50% -10%, var(--accent-soft), transparent 70%),
+    var(--bg);
+}
+.login-card {
+  width: 100%; max-width: 420px; padding: 30px 26px 22px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow-sm);
+}
+.login-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
+.login-brand .brand-name { font-weight: 700; font-size: 16px; }
+.login h1 { margin: 0 0 6px; font-size: 24px; letter-spacing: -0.02em; }
+.login-card > .muted { margin: 0 0 18px; font-size: 14.5px; }
+.login-seg { display: flex; width: 100%; margin-bottom: 16px; }
+.login-seg button { flex: 1; }
+.login .form { gap: 14px; }
+.login .field input { height: 46px; font-size: 16px; }
+.pass-wrap { position: relative; }
+.pass-wrap input { padding-right: 46px; }
+.pass-toggle {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  width: 38px; height: 38px; display: grid; place-items: center;
+  border: 0; background: none; color: var(--ink-3); border-radius: 8px;
+}
+.pass-toggle:hover { color: var(--ink); background: var(--hover); }
+.btn-block { width: 100%; justify-content: center; height: 46px; font-size: 15px; }
+.login-links { display: flex; justify-content: center; min-height: 20px; margin-top: 14px; }
+.login-links .link { border: 0; background: none; padding: 4px; font-size: 14px; }
+.login-foot { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 18px 0 0; text-align: center; }
+
+/* ============ App-like on phones ============ */
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+body { overscroll-behavior-y: none; }
+button, a, .row-btn, .due-main { touch-action: manipulation; }
+@media (max-width: 760px) {
+  /* 16px stops Android/iOS zooming in when a field is focused */
+  input, select, textarea { font-size: 16px !important; }
+  .topbar { padding-top: max(14px, env(safe-area-inset-top)); }
+  .mini-btn { min-height: 34px; padding-inline: 12px; }
+}
+@media (display-mode: standalone) {
+  body { user-select: none; }
+  input, textarea, .amount, .num { user-select: text; }
 }

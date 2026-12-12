@@ -1,7 +1,9 @@
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import ErrorBoundary from './components/ErrorBoundary';
 import Layout from './components/Layout';
-import { StoreProvider } from './lib/store';
+import { StoreProvider, useCloud } from './lib/store';
+import Login from './pages/Login';
+import type { ReactNode } from 'react';
 import { ThemeSync } from './lib/theme';
 import Dashboard from './pages/Dashboard';
 import Payments from './pages/Payments';
@@ -11,12 +13,23 @@ import Reports from './pages/Reports';
 import SettingsPage from './pages/SettingsPage';
 import Transactions from './pages/Transactions';
 
+/** With cloud sync set up, the app is only usable signed in, so everything is saved to the account. */
+function AuthGate({ children }: { children: ReactNode }) {
+  const cloud = useCloud();
+  if (!cloud.configured) return <>{children}</>;
+  if (!cloud.ready) return <div className="splash" aria-busy="true" aria-label="Loading" />;
+  if (cloud.recovering) return <Login setNewPassword />;
+  if (!cloud.email) return <Login />;
+  return <>{children}</>;
+}
+
 // HashRouter keeps routing working on any static host and inside a future Android (Capacitor) build.
 export default function App() {
   return (
     <ErrorBoundary>
     <StoreProvider>
       <ThemeSync />
+      <AuthGate>
       <HashRouter>
         <Routes>
           <Route element={<Layout />}>
@@ -32,6 +45,7 @@ export default function App() {
           </Route>
         </Routes>
       </HashRouter>
+      </AuthGate>
     </StoreProvider>
     </ErrorBoundary>
   );

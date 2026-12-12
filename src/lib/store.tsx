@@ -59,6 +59,12 @@ interface Cloud {
   signUp: (email: string, password: string) => Promise<string | null>;
   signOut: () => Promise<void>;
   syncNow: () => void;
+  /** False until the saved login has been checked (avoids flashing the login screen). */
+  ready: boolean;
+  /** The user opened a password-reset link and must choose a new password. */
+  recovering: boolean;
+  resetPassword: (email: string) => Promise<string | null>;
+  updatePassword: (password: string) => Promise<string | null>;
 }
 
 const Ctx = createContext<Store | null>(null);
@@ -103,6 +109,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   /* ---------- cloud sync ---------- */
 
   const [session, setSession] = useState<Session | null>(null);
+  const [ready, setReady] = useState(!supabase);
+  const [recovering, setRecovering] = useState(false);
   const [status, setStatus] = useState<SyncStatus>('off');
   const [lastSynced, setLastSynced] = useState<number | null>(null);
   const [syncError, setSyncError] = useState<string | null>(null);
@@ -113,8 +121,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!supabase) return;
-    supabase.auth.getSession().then(({ data: s }) => setSession(s.session));
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
+    supabase.auth
+      .getSession()
+      .then(({ data: s }) => setSession(s.session))
+      .finally(() => setReady(true));
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      setSession(s);
+      if (event === 'PASSWORD_RECOVERY') setRecovering(true);
+    });
     return () => sub.subscription.unsubscribe();
   }, []);
 
@@ -206,11 +220,30 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         return res.session ? null : 'CHECK_EMAIL';
       },
       signOut: async () => {
-        await supabase?.auth.signOut();
+        if (!supabase) return;
+        // Save the latest changes to the account first, then clear this device so the next person
+        // to sign in here doesn't see (or merge in) this account's data.
+        await sync().catch(() => {});
+        await supabase.auth.signOut();
+        syncedCanon.current = null;
+        setData(emptyData());
       },
       syncNow: () => void sync(),
+      ready,
+      recovering,
+      resetPassword: async (email) => {
+        if (!supabase) return 'Cloud sync is not set up.';
+        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+        return error ? error.message : null;
+      },
+      updatePassword: async (password) => {
+        if (!supabase) return 'Cloud sync is not set up.';
+        const { error } = await supabase.auth.updateUser({ password });
+        if (!error) setRecovering(false);
+        return error ? error.message : null;
+      },
     }),
-    [session, status, lastSynced, syncError, sync],
+    [session, status, lastSynced, syncError, sync, ready, recovering],
   );
 
   /* ---------- actions ---------- */
