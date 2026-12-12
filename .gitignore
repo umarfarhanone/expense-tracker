@@ -27,3 +27,6 @@ dist-ssr
 .env.*
 !.env.example
 
+
+# Android signing key and package: private, never commit
+android-app/

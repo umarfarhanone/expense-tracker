@@ -112,6 +112,13 @@ function InstallCard() {
         </div>
         {canInstall && <button type="button" className="btn btn-primary" onClick={install}>Install app</button>}
       </div>
+      <div className="setting-row">
+        <div>
+          <strong className="with-icon"><Download size={16} /> Android app (APK)</strong>
+          <p className="muted small">Download and open it on your phone, then allow &ldquo;Install unknown apps&rdquo; for Chrome if Android asks.</p>
+        </div>
+        <a className="btn" href={`${import.meta.env.BASE_URL}expense-tracker.apk`} download="Expense Tracker.apk">Download APK</a>
+      </div>
     </Card>
   );
 }

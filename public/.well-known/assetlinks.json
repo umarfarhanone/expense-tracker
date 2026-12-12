@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "site.umarfarhan.expensetracker.twa",
+        "sha256_cert_fingerprints": ["10:2E:59:E2:A8:31:D1:CF:E8:52:AF:DA:B2:3F:11:26:94:7E:E7:90:C7:28:A0:30:38:F2:13:1F:77:D7:7C:43"]
+      }
+    }]
