@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowDownLeft, ArrowUpRight, BellRing, CalendarClock, Check, Leaf, Pencil, PiggyBank, Sparkles, Tv, Wallet } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, BellRing, CalendarClock, Check, ChevronRight, Leaf, Pencil, PiggyBank, Sparkles, Tv, Wallet } from 'lucide-react';
 import { CategoryBars, ForecastChart } from '../components/charts';
 import { useSettle } from '../components/settle';
 import { Card, CategoryIcon, Empty, Stat } from '../components/ui';
@@ -35,6 +35,36 @@ function UpcomingRow({ o, today }: { o: Occurrence; today: Date }) {
         </span>
       </div>
     </li>
+  );
+}
+
+function AttentionCard({ alerts, today }: { alerts: Occurrence[]; today: Date }) {
+  const sum = (kind: 'income' | 'expense') => alerts.filter((o) => o.r.kind === kind).reduce((t, o) => t + o.remaining, 0);
+  const toGet = sum('income');
+  const toPay = sum('expense');
+  const late = alerts.filter((o) => diffDays(o.date, today) < 0).length;
+  const n = alerts.length;
+  return (
+    <section className="attention span-12" aria-label="Needs attention">
+      <header className="attention-head">
+        <span className="attention-icon" aria-hidden="true"><BellRing size={18} /></span>
+        <div className="attention-titles">
+          <h2>{n === 1 ? '1 payment needs attention' : `${n} payments need attention`}</h2>
+          <p className="attention-sum">
+            {toGet > 0 && <span className="pos">{fmt(toGet)} to receive</span>}
+            {toPay > 0 && <span>{fmt(toPay)} to pay</span>}
+            {late > 0 && <span className="neg">{late} overdue</span>}
+          </p>
+        </div>
+        <Link to="/payments" className="attention-all" aria-label="View all payments"><span className="label">View all</span><ChevronRight size={16} /></Link>
+      </header>
+      <ul className="list attention-list">
+        {alerts.slice(0, 4).map((o) => (
+          <UpcomingRow key={`${o.r.id}-${o.iso}`} o={o} today={today} />
+        ))}
+      </ul>
+      {n > 4 && <Link to="/payments" className="attention-more">+ {n - 4} more</Link>}
+    </section>
   );
 }
 
@@ -96,20 +126,7 @@ export default function Dashboard() {
 
   return (
     <div className="dash">
-      {f.alerts.length > 0 && (
-        <section className="attention span-12" aria-label="Needs attention">
-          <div className="attention-head">
-            <BellRing size={18} />
-            <strong>{f.alerts.length === 1 ? '1 payment needs attention' : `${f.alerts.length} payments need attention`}</strong>
-          </div>
-          <ul className="list">
-            {f.alerts.slice(0, 4).map((o) => (
-              <UpcomingRow key={`${o.r.id}-${o.iso}`} o={o} today={f.today} />
-            ))}
-          </ul>
-          {f.alerts.length > 4 && <Link to="/payments" className="link">See all {f.alerts.length}</Link>}
-        </section>
-      )}
+      {f.alerts.length > 0 && <AttentionCard alerts={f.alerts} today={f.today} />}
 
       <section className="hero">
         <div className="hero-top">
