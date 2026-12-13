@@ -1,5 +1,6 @@
+import { Link } from 'react-router-dom';
 import { useRef, useState, type FormEvent } from 'react';
-import { Bell, BellOff, Cloud, Download, LogOut, Monitor, Moon, RefreshCw, RotateCcw, Smartphone, Sparkles, Sun, Upload } from 'lucide-react';
+import { Bell, BellOff, Cloud, Download, LogOut, Monitor, Moon, RefreshCw, RotateCcw, Smartphone, Sun, Upload } from '../components/icons';
 import { Card } from '../components/ui';
 import { useUI } from '../components/uiContext';
 import { todayISO } from '../lib/dates';
@@ -246,7 +247,7 @@ export default function SettingsPage() {
         </div>
         <div className="setting-row">
           <div><strong>Load sample data</strong><p className="muted small">Six months of example data, to explore the app.</p></div>
-          <button type="button" className="btn" onClick={() => { if (confirm('Replace your current data with sample data?')) { replaceData(keepPrefs(sampleData())); setMsg('Sample data loaded.'); } }}><Sparkles size={16} /> Load</button>
+          <button type="button" className="btn" onClick={() => { if (confirm('Replace your current data with sample data?')) { replaceData(keepPrefs(sampleData())); setMsg('Sample data loaded.'); } }}>Load sample data</button>
         </div>
         <div className="setting-row">
           <div><strong>Erase all data</strong><p className="muted small">Deletes every transaction, income source and bill. This cannot be undone.</p></div>
@@ -254,6 +255,9 @@ export default function SettingsPage() {
         </div>
         {msg && <p className="form-msg" role="status">{msg}</p>}
       </Card>
+      <p className="settings-legal muted small">
+        <Link to="/terms">Terms of use</Link> · <Link to="/privacy">Privacy policy</Link>
+      </p>
     </div>
   );
 }

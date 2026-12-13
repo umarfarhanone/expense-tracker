@@ -1,12 +1,11 @@
 import type { ReactNode } from 'react';
-import { iconFor } from '../lib/categories';
+import { tagFor } from '../lib/categories';
 import type { Kind } from '../lib/types';
 
 export function CategoryIcon({ kind, category, size = 'md' }: { kind: Kind; category: string; size?: 'sm' | 'md' }) {
-  const Icon = iconFor(kind, category);
   return (
     <span className={`cat-icon ${kind} ${size}`} aria-hidden="true">
-      <Icon size={size === 'sm' ? 15 : 18} strokeWidth={1.9} />
+      {tagFor(kind, category)}
     </span>
   );
 }
@@ -25,13 +24,10 @@ export function Card({ title, aside, children, className = '' }: { title?: React
   );
 }
 
-export function Stat({ label, value, sub, icon, tone }: { label: string; value: string; sub?: ReactNode; icon?: ReactNode; tone?: 'pos' | 'neg' }) {
+export function Stat({ label, value, sub, tone }: { label: string; value: string; sub?: ReactNode; icon?: ReactNode; tone?: 'pos' | 'neg' }) {
   return (
     <div className="stat">
-      <div className="stat-top">
-        <span className="stat-label">{label}</span>
-        {icon && <span className="stat-icon">{icon}</span>}
-      </div>
+      <span className="stat-label">{label}</span>
       <div className={`stat-value ${tone ?? ''}`}>{value}</div>
       {sub && <div className="stat-sub">{sub}</div>}
     </div>

@@ -26,7 +26,7 @@ function ChartTooltip({ active, payload, label }: { active?: boolean; payload?: 
   );
 }
 
-const axisTick = { fill: 'var(--ink-3)', fontSize: 12 };
+const axisTick = { fill: 'var(--ink-3)', fontSize: 12, fontFamily: 'var(--sans)' };
 
 /** Projected balance at each month end: one series, so no legend; the card title names it. */
 export function ForecastChart({ data }: { data: ForecastPoint[] }) {
@@ -34,17 +34,11 @@ export function ForecastChart({ data }: { data: ForecastPoint[] }) {
     <div className="chart" role="img" aria-label={`Balance forecast: ${data.map((d) => `${d.label} ${fmt(d.balance)}`).join(', ')}`}>
       <ResponsiveContainer width="100%" height={300}>
         <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-          <defs>
-            <linearGradient id="fc-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--series-1)" stopOpacity={0.22} />
-              <stop offset="100%" stopColor="var(--series-1)" stopOpacity={0} />
-            </linearGradient>
-          </defs>
           <CartesianGrid vertical={false} stroke="var(--grid)" />
           <XAxis dataKey="label" tick={axisTick} tickLine={false} axisLine={{ stroke: 'var(--axis)' }} tickMargin={8} interval="preserveStartEnd" />
           <YAxis tick={axisTick} tickLine={false} axisLine={false} tickFormatter={fmtCompact} width={72} />
           <Tooltip content={<ChartTooltip />} cursor={{ stroke: 'var(--axis)', strokeWidth: 1, strokeDasharray: '3 3' }} />
-          <Area type="monotone" dataKey="balance" name="Balance" stroke="var(--series-1)" strokeWidth={2} fill="url(#fc-fill)" dot={false} activeDot={{ r: 5, strokeWidth: 2, stroke: 'var(--surface)', fill: 'var(--series-1)' }} isAnimationActive={false} />
+          <Area type="linear" dataKey="balance" name="Balance" stroke="var(--series-1)" strokeWidth={1.75} fill="var(--series-1)" fillOpacity={0.07} dot={{ r: 2.5, strokeWidth: 0, fill: 'var(--series-1)' }} activeDot={{ r: 4, strokeWidth: 2, stroke: 'var(--surface)', fill: 'var(--series-1)' }} isAnimationActive={false} />
         </AreaChart>
       </ResponsiveContainer>
     </div>
@@ -65,8 +59,8 @@ export function MonthlyBars({ data, height = 280 }: { data: MonthTotal[]; height
           <XAxis dataKey="label" tick={axisTick} tickLine={false} axisLine={{ stroke: 'var(--axis)' }} tickMargin={8} />
           <YAxis tick={axisTick} tickLine={false} axisLine={false} tickFormatter={fmtCompact} width={72} />
           <Tooltip content={<ChartTooltip />} cursor={{ fill: 'var(--hover)' }} />
-          <Bar dataKey="income" name="Income" fill="var(--series-1)" radius={[4, 4, 0, 0]} maxBarSize={28} isAnimationActive={false} />
-          <Bar dataKey="expense" name="Expenses" fill="var(--series-2)" radius={[4, 4, 0, 0]} maxBarSize={28} isAnimationActive={false} />
+          <Bar dataKey="income" name="Income" fill="var(--series-1)" radius={[1, 1, 0, 0]} maxBarSize={28} isAnimationActive={false} />
+          <Bar dataKey="expense" name="Expenses" fill="var(--series-2)" radius={[1, 1, 0, 0]} maxBarSize={28} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -83,7 +77,7 @@ export function SavingsBars({ data, height = 260 }: { data: MonthTotal[]; height
           <XAxis dataKey="label" tick={axisTick} tickLine={false} axisLine={{ stroke: 'var(--axis)' }} tickMargin={8} />
           <YAxis tick={axisTick} tickLine={false} axisLine={false} tickFormatter={fmtCompact} width={72} />
           <Tooltip content={<ChartTooltip />} cursor={{ fill: 'var(--hover)' }} />
-          <Bar dataKey="net" name="Saved" fill="var(--series-1)" radius={[4, 4, 4, 4]} maxBarSize={32} isAnimationActive={false} />
+          <Bar dataKey="net" name="Saved" fill="var(--series-1)" radius={[1, 1, 1, 1]} maxBarSize={32} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
     </div>

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ChartColumn } from 'lucide-react';
+import { ChartColumn } from '../components/icons';
 import { CategoryBars, MonthlyBars } from '../components/charts';
 import { Card, Empty, Segmented, Stat } from '../components/ui';
 import { categoryTotals, monthlyTotals, useToday } from '../lib/finance';
@@ -48,7 +48,7 @@ export default function Reports() {
         <Stat label="Total income" value={fmt(income)} tone="pos" sub={`Last ${n} months`} />
         <Stat label="Total spent" value={fmt(expense)} sub={`Avg ${fmt(expense / n)} a month`} />
         <Stat label="Saved" value={fmt(income - expense)} tone={income - expense >= 0 ? 'pos' : 'neg'} sub={`${Math.round(rate * 100)}% of income`} />
-        <Stat label="Biggest category" value={top ? top.category : '—'} sub={top ? `${fmt(top.amount)} · ${Math.round(top.share * 100)}% of spending` : 'No spending'} />
+        <Stat label="Biggest category" value={top ? top.category : 'None yet'} sub={top ? `${fmt(top.amount)} · ${Math.round(top.share * 100)}% of spending` : 'No spending'} />
       </div>
 
       <Card
@@ -71,7 +71,7 @@ export default function Reports() {
                     <td className="right num">{fmt(m.income)}</td>
                     <td className="right num">{fmt(m.expense)}</td>
                     <td className={`right num ${m.net >= 0 ? 'pos' : 'neg'}`}>{fmt(m.net)}</td>
-                    <td className="right num muted">{m.income ? `${Math.round((m.net / m.income) * 100)}%` : '—'}</td>
+                    <td className="right num muted">{m.income ? `${Math.round((m.net / m.income) * 100)}%` : 'n/a'}</td>
                   </tr>
                 ))}
               </tbody>

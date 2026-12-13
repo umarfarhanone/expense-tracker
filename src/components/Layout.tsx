@@ -8,17 +8,17 @@ import {
   CloudOff,
   HandCoins,
   LayoutDashboard,
-  LoaderCircle,
   Menu,
   Moon,
   PiggyBank,
   Plus,
   Receipt,
+  RefreshCw,
   Settings,
   Sun,
   Wallet,
   X,
-} from 'lucide-react';
+} from './icons';
 import ErrorBoundary from './ErrorBoundary';
 import { BalanceModal, DueModal, GoalModal, RecurringModal, SavingsModal, TransactionModal } from './forms';
 import { UICtx, type UI } from './uiContext';
@@ -54,7 +54,7 @@ function SyncBadge() {
   if (!cloud.configured) return null;
   const map = {
     off: { icon: <CloudOff size={18} />, label: 'Not syncing: sign in from Settings' },
-    syncing: { icon: <LoaderCircle size={18} className="spin" />, label: 'Syncing…' },
+    syncing: { icon: <RefreshCw size={18} />, label: 'Syncing…' },
     synced: { icon: <Cloud size={18} />, label: 'Synced' },
     offline: { icon: <CloudOff size={18} />, label: 'Offline: changes will sync when you reconnect' },
     error: { icon: <CloudOff size={18} />, label: `Sync problem: ${cloud.error ?? ''}` },

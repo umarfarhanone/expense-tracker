@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowDownToLine, ArrowUpFromLine, PiggyBank, Plus, Target } from 'lucide-react';
+import { ArrowDownToLine, ArrowUpFromLine, PiggyBank, Plus, Target } from '../components/icons';
 import { SavingsBars } from '../components/charts';
 import { Card, Empty, Segmented, Stat } from '../components/ui';
 import { useUI } from '../components/uiContext';
@@ -57,7 +57,7 @@ export default function Savings() {
                     <td className="right num">{fmt(m.income)}</td>
                     <td className="right num">{fmt(m.expense)}</td>
                     <td className={`right num ${m.net >= 0 ? 'pos' : 'neg'}`}>{fmt(m.net)}</td>
-                    <td className="right num muted">{m.income ? `${Math.round((m.net / m.income) * 100)}%` : '—'}</td>
+                    <td className="right num muted">{m.income ? `${Math.round((m.net / m.income) * 100)}%` : 'n/a'}</td>
                   </tr>
                 ))}
               </tbody>

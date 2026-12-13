@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeftRight, Plus, Search } from 'lucide-react';
+import { ArrowLeftRight, Plus, Search } from '../components/icons';
 import { Card, CategoryIcon, Empty, Segmented } from '../components/ui';
 import { useUI } from '../components/uiContext';
 import { categoriesFor } from '../lib/categories';

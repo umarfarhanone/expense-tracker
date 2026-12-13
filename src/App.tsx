@@ -2,6 +2,7 @@ import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import ErrorBoundary from './components/ErrorBoundary';
 import Layout from './components/Layout';
 import { StoreProvider, useCloud } from './lib/store';
+import Legal from './pages/Legal';
 import Login from './pages/Login';
 import type { ReactNode } from 'react';
 import { ThemeSync } from './lib/theme';
@@ -17,10 +18,41 @@ import Transactions from './pages/Transactions';
 function AuthGate({ children }: { children: ReactNode }) {
   const cloud = useCloud();
   if (!cloud.configured) return <>{children}</>;
-  if (!cloud.ready) return <div className="splash" aria-busy="true" aria-label="Loading" />;
+  if (!cloud.ready) return <AppSkeleton />;
   if (cloud.recovering) return <Login setNewPassword />;
   if (!cloud.email) return <Login />;
   return <>{children}</>;
+}
+
+/** Shown for the moment it takes to check the saved login: the shape of the app, so nothing jumps. */
+function AppSkeleton() {
+  return (
+    <div className="skeleton" aria-busy="true" aria-label="Loading">
+      <aside className="sk-side">
+        <span className="sk sk-brand" />
+        {Array.from({ length: 7 }, (_, i) => <span key={i} className="sk sk-nav" />)}
+      </aside>
+      <div className="sk-main">
+        <span className="sk sk-title" />
+        <span className="sk sk-sub" />
+        <div className="sk-grid">
+          <div className="sk-panel">
+            <span className="sk sk-line short" />
+            <span className="sk sk-big" />
+            <span className="sk sk-line" />
+          </div>
+          <div className="sk-panel">
+            {Array.from({ length: 5 }, (_, i) => <span key={i} className="sk sk-line" />)}
+          </div>
+          <div className="sk-panel tall">
+            {Array.from({ length: 4 }, (_, i) => (
+              <div key={i} className="sk-row"><span className="sk sk-tag" /><span className="sk sk-line" /></div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 // HashRouter keeps routing working on any static host and inside a future Android (Capacitor) build.
@@ -29,10 +61,11 @@ export default function App() {
     <ErrorBoundary>
     <StoreProvider>
       <ThemeSync />
-      <AuthGate>
       <HashRouter>
         <Routes>
-          <Route element={<Layout />}>
+          <Route path="terms" element={<Legal doc="terms" />} />
+          <Route path="privacy" element={<Legal doc="privacy" />} />
+          <Route element={<AuthGate><Layout /></AuthGate>}>
             <Route index element={<Dashboard />} />
             <Route path="transactions" element={<Transactions />} />
             <Route path="income" element={<RecurringPage key="income" kind="income" />} />
@@ -45,7 +78,6 @@ export default function App() {
           </Route>
         </Routes>
       </HashRouter>
-      </AuthGate>
     </StoreProvider>
     </ErrorBoundary>
   );

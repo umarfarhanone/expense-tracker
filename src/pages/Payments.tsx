@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Check, HandCoins, Plus } from 'lucide-react';
+import { Check, HandCoins, Plus } from '../components/icons';
 import { useSettle } from '../components/settle';
 import { Card, CategoryIcon, Empty, Segmented, Stat } from '../components/ui';
 import { useUI } from '../components/uiContext';

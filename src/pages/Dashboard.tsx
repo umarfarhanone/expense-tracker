@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowDownLeft, ArrowUpRight, BellRing, CalendarClock, Check, ChevronRight, Leaf, Pencil, PiggyBank, Sparkles, Tv, Wallet } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, BellRing, CalendarClock, Check, ChevronRight, Pencil, PiggyBank, Tv, Wallet } from '../components/icons';
 import { CategoryBars, ForecastChart } from '../components/charts';
 import { useSettle } from '../components/settle';
 import { Card, CategoryIcon, Empty, Stat } from '../components/ui';
@@ -45,7 +45,7 @@ function AttentionCard({ alerts, today }: { alerts: Occurrence[]; today: Date })
   const late = alerts.filter((o) => diffDays(o.date, today) < 0).length;
   const n = alerts.length;
   return (
-    <section className="attention span-12" aria-label="Needs attention">
+    <section className="attention" aria-label="Needs attention">
       <header className="attention-head">
         <span className="attention-icon" aria-hidden="true"><BellRing size={18} /></span>
         <div className="attention-titles">
@@ -117,7 +117,7 @@ export default function Dashboard() {
             </>
           )}
           <button type="button" className="btn btn-ghost" onClick={() => replaceData({ ...sampleData(), settings: { ...sampleData().settings, theme: data.settings.theme, userName: data.settings.userName } })}>
-            <Sparkles size={16} /> Load sample data
+            Load sample data
           </button>
         </div>
       </div>
@@ -126,139 +126,137 @@ export default function Dashboard() {
 
   return (
     <div className="dash">
-      {f.alerts.length > 0 && <AttentionCard alerts={f.alerts} today={f.today} />}
-
-      <section className="hero">
-        <div className="hero-top">
-          <span className="hero-label">Current balance</span>
-          <button type="button" className="hero-edit" onClick={ui.openBalance}>
-            <Pencil size={14} /> Update
-          </button>
-        </div>
-        <div className="hero-value">{fmt(f.balance)}</div>
-        <div className="hero-foot">
-          <div>
-            <span className="hero-sub-label">Expected after everything</span>
-            <span className="hero-sub-value">{fmt(f.expectedAll)}</span>
-          </div>
-          <span className={`hero-delta ${delta >= 0 ? 'up' : 'down'}`}>
-            {delta >= 0 ? <ArrowUpRight size={14} /> : <ArrowDownLeft size={14} />}
-            {fmt(Math.abs(delta))} {delta >= 0 ? 'more' : 'less'}
-          </span>
-        </div>
-        <p className="hero-note">
-          {fmt(f.savingsPot)} in savings · {fmt(f.netWorth)} in total
-        </p>
-      </section>
-
-      <div className="stats">
-        <Stat label="Received this month" value={fmt(f.received)} icon={<ArrowDownLeft size={16} />} sub={<>{fmt(f.pendingIncome)} still expected</>} />
-        <Stat label="Spent this month" value={fmt(f.spent)} icon={<ArrowUpRight size={16} />} sub={<>{fmt(f.pendingExpense)} still to pay</>} />
-        <Stat label="Saved this month" value={fmt(f.savedThisMonth)} tone={f.savedThisMonth >= 0 ? 'pos' : 'neg'} icon={<PiggyBank size={16} />} sub={<>{fmt(f.savingsPot)} in savings</>} />
-        <Stat label="Passive income" value={fmt(f.monthlyPassive)} icon={<Leaf size={16} />} sub={<>per month · {fmt(f.passiveReceived)} received this month</>} />
-      </div>
-
-      <Card title="Where you'll end up" className="span-4 breakdown">
-        <dl className="calc">
-          <div><dt>Current balance</dt><dd>{fmt(f.balance)}</dd></div>
-          <div><dt><Link to="/payments" className="link-plain">Owed to you</Link></dt><dd className="pos">+ {fmt(f.owedToMe)}</dd></div>
-          <div><dt><Link to="/payments" className="link-plain">You owe</Link></dt><dd className="neg">− {fmt(f.owedByMe)}</dd></div>
-          <div><dt>Income still due this month</dt><dd className="pos">+ {fmt(f.repeatingIncomeLeft)}</dd></div>
-          <div><dt>Bills still due this month</dt><dd className="neg">− {fmt(f.repeatingExpenseLeft)}</dd></div>
-          <div className="total"><dt>Expected balance</dt><dd>{fmt(f.expectedAll)}</dd></div>
-          <div><dt><Link to="/savings" className="link-plain">In savings</Link></dt><dd>+ {fmt(f.savingsPot)}</dd></div>
-          <div className="total grand"><dt>Everything you&rsquo;ll have</dt><dd>{fmt(f.netWorth)}</dd></div>
-        </dl>
-      </Card>
-
-      <Card title="Balance forecast" aside={<span className="muted small">If income and bills arrive as planned</span>} className="span-8">
-        <ForecastChart data={f.forecast} />
-      </Card>
-
-      <Card title="Coming up" aside={<span className="muted small">Next 30 days</span>} className="span-4 upcoming">
-        {later.length === 0 ? (
-          <Empty icon={<CalendarClock size={22} />} title="All clear" text={f.alerts.length ? 'Everything due soon is listed above.' : 'No income or bills in the next 30 days.'} />
-        ) : (
-          <ul className="list">
-            {later.slice(0, 5).map((o) => (
-              <UpcomingRow key={`${o.r.id}-${o.iso}`} o={o} today={f.today} />
-            ))}
-          </ul>
-        )}
-        {later.length > 5 && <Link to="/payments" className="link more-link">+{later.length - 5} more coming up</Link>}
-      </Card>
-
-      <Card title="Subscriptions" aside={<Link to="/expenses" className="link">Manage</Link>} className="span-4">
-        {f.subs.length === 0 ? (
-          <Empty icon={<Tv size={22} />} title="No subscriptions" text="Add YouTube Premium, Netflix and others under Bills & Subscriptions." />
-        ) : (
-          <>
-            <div className="subs-total">
-              <div><span className="muted small">Per month</span><strong>{fmt(f.monthlySubs)}</strong></div>
-              <div><span className="muted small">Per year</span><strong>{fmt(f.monthlySubs * 12)}</strong></div>
+      <div className="dash-col">
+        <section className="ledger" aria-label="Balance">
+          <div className="ledger-top">
+            <div>
+              <span className="ledger-label">Current balance</span>
+              <span className="ledger-value">{fmt(f.balance)}</span>
+              <p className="ledger-line">
+                Expected after everything <strong>{fmt(f.expectedAll)}</strong>{' '}
+                <span className={delta >= 0 ? 'pos' : 'neg'}>({delta >= 0 ? '+' : '−'}{fmt(Math.abs(delta))})</span>
+              </p>
+              <p className="ledger-note">{fmt(f.savingsPot)} in savings · {fmt(f.netWorth)} in total</p>
             </div>
+            <button type="button" className="btn btn-sm ledger-edit" onClick={ui.openBalance}>
+              <Pencil size={14} /> Update
+            </button>
+          </div>
+          <div className="stats">
+            <Stat label="Received this month" value={fmt(f.received)} sub={<>{fmt(f.pendingIncome)} still expected</>} />
+            <Stat label="Spent this month" value={fmt(f.spent)} sub={<>{fmt(f.pendingExpense)} still to pay</>} />
+            <Stat label="Saved this month" value={fmt(f.savedThisMonth)} tone={f.savedThisMonth >= 0 ? 'pos' : 'neg'} sub={<>{fmt(f.savingsPot)} in savings</>} />
+            <Stat label="Passive income" value={fmt(f.monthlyPassive)} sub={<>per month · {fmt(f.passiveReceived)} received</>} />
+          </div>
+        </section>
+
+        {f.alerts.length > 0 && <AttentionCard alerts={f.alerts} today={f.today} />}
+
+        <Card title="Coming up" aside={<span className="muted small">Next 30 days</span>} className="upcoming">
+          {later.length === 0 ? (
+            <Empty icon={<CalendarClock size={22} />} title="All clear" text={f.alerts.length ? 'Everything due soon is listed above.' : 'No income or bills in the next 30 days.'} />
+          ) : (
             <ul className="list">
-              {f.subs.slice(0, 6).map(({ r, monthly, next }) => (
-                <li key={r.id} className="row-item">
-                  <CategoryIcon kind="expense" category={r.category} size="sm" />
-                  <div className="row-main">
-                    <span className="row-title">{r.name}</span>
-                    <span className="row-sub">{next ? `Next ${fmtDate(next)}` : 'Nothing due'}</span>
-                  </div>
-                  <span className="amount">{fmt(monthly)}<span className="muted small">/mo</span></span>
+              {later.slice(0, 5).map((o) => (
+                <UpcomingRow key={`${o.r.id}-${o.iso}`} o={o} today={f.today} />
+              ))}
+            </ul>
+          )}
+          {later.length > 5 && <Link to="/payments" className="link more-link">+{later.length - 5} more coming up</Link>}
+        </Card>
+
+        <Card title="Balance forecast" aside={<span className="muted small">If income and bills arrive as planned</span>}>
+          <ForecastChart data={f.forecast} />
+        </Card>
+
+        <Card title="Recent transactions" aside={<Link to="/transactions" className="link">View all</Link>}>
+          {recent.length === 0 ? (
+            <Empty icon={<ArrowDownLeft size={22} />} title="No transactions yet" text="Add your first one with the + button." />
+          ) : (
+            <ul className="list">
+              {recent.map((t) => (
+                <li key={t.id}>
+                  <button type="button" className="row-item row-btn" onClick={() => ui.openTransaction(t)}>
+                    <CategoryIcon kind={t.kind} category={t.category} />
+                    <div className="row-main">
+                      <span className="row-title">{t.note || t.category}</span>
+                      <span className="row-sub">{t.category}{t.passive ? ' · Passive' : ''} · {fmtDate(t.date)}</span>
+                    </div>
+                    <span className={`amount ${t.kind === 'income' ? 'pos' : ''}`}>{fmtFlow(t.amount, t.kind)}</span>
+                  </button>
                 </li>
               ))}
             </ul>
-          </>
-        )}
-      </Card>
+          )}
+        </Card>
+      </div>
 
-      <Card title="Spending by category" aside={<span className="muted small">{fmtMonthLong(f.today)}</span>} className="span-4">
-        {cats.length === 0 ? <Empty icon={<ArrowUpRight size={22} />} title="No spending yet" text="Expenses you add this month will show up here." /> : <CategoryBars data={cats} limit={6} />}
-      </Card>
+      <div className="dash-col">
+        <Card title="Where you'll end up">
+          <dl className="calc">
+            <div><dt>Current balance</dt><dd>{fmt(f.balance)}</dd></div>
+            <div><dt><Link to="/payments" className="link-plain">Owed to you</Link></dt><dd className="pos">+ {fmt(f.owedToMe)}</dd></div>
+            <div><dt><Link to="/payments" className="link-plain">You owe</Link></dt><dd className="neg">− {fmt(f.owedByMe)}</dd></div>
+            <div><dt>Income still due this month</dt><dd className="pos">+ {fmt(f.repeatingIncomeLeft)}</dd></div>
+            <div><dt>Bills still due this month</dt><dd className="neg">− {fmt(f.repeatingExpenseLeft)}</dd></div>
+            <div className="total"><dt>Expected balance</dt><dd>{fmt(f.expectedAll)}</dd></div>
+            <div><dt><Link to="/savings" className="link-plain">In savings</Link></dt><dd>+ {fmt(f.savingsPot)}</dd></div>
+            <div className="total grand"><dt>Everything you&rsquo;ll have</dt><dd>{fmt(f.netWorth)}</dd></div>
+          </dl>
+        </Card>
 
-      <Card title="Savings goals" aside={<Link to="/savings" className="link">Open savings</Link>} className="span-6">
-        {data.goals.length === 0 ? (
-          <Empty icon={<PiggyBank size={22} />} title="No goals yet" text="Create a goal on the Savings page and track your progress here." />
-        ) : (
-          <ul className="mini-goals">
-            {data.goals.slice(0, 4).map((g) => {
-              const saved = goalSaved(data, g.id);
-              const pct = Math.min(100, (saved / g.target) * 100);
-              return (
-                <li key={g.id}>
-                  <div className="cat-bars-text">
-                    <span>{g.name}</span>
-                    <span className="num">{fmt(saved)} <span className="muted">/ {fmt(g.target)}</span></span>
-                  </div>
-                  <div className="progress"><span style={{ width: `${pct}%` }} className={pct >= 100 ? 'done' : ''} /></div>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </Card>
+        <Card title="Subscriptions" aside={<Link to="/expenses" className="link">Manage</Link>}>
+          {f.subs.length === 0 ? (
+            <Empty icon={<Tv size={22} />} title="No subscriptions" text="Add YouTube Premium, Netflix and others under Bills & Subscriptions." />
+          ) : (
+            <>
+              <div className="subs-total">
+                <div><span className="muted small">Per month</span><strong>{fmt(f.monthlySubs)}</strong></div>
+                <div><span className="muted small">Per year</span><strong>{fmt(f.monthlySubs * 12)}</strong></div>
+              </div>
+              <ul className="list">
+                {f.subs.slice(0, 6).map(({ r, monthly, next }) => (
+                  <li key={r.id} className="row-item">
+                    <CategoryIcon kind="expense" category={r.category} size="sm" />
+                    <div className="row-main">
+                      <span className="row-title">{r.name}</span>
+                      <span className="row-sub">{next ? `Next ${fmtDate(next)}` : 'Nothing due'}</span>
+                    </div>
+                    <span className="amount">{fmt(monthly)}<span className="muted small">/mo</span></span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </Card>
 
-      <Card title="Recent transactions" aside={<Link to="/transactions" className="link">View all</Link>} className="span-6">
-        {recent.length === 0 ? (
-          <Empty icon={<ArrowDownLeft size={22} />} title="No transactions yet" text="Add your first one with the + button." />
-        ) : (
-          <ul className="list">
-            {recent.map((t) => (
-              <li key={t.id}>
-                <button type="button" className="row-item row-btn" onClick={() => ui.openTransaction(t)}>
-                  <CategoryIcon kind={t.kind} category={t.category} />
-                  <div className="row-main">
-                    <span className="row-title">{t.note || t.category}</span>
-                    <span className="row-sub">{t.category}{t.passive ? ' · Passive' : ''} · {fmtDate(t.date)}</span>
-                  </div>
-                  <span className={`amount ${t.kind === 'income' ? 'pos' : ''}`}>{fmtFlow(t.amount, t.kind)}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
+        <Card title="Spending by category" aside={<span className="muted small">{fmtMonthLong(f.today)}</span>}>
+          {cats.length === 0 ? <Empty icon={<ArrowUpRight size={22} />} title="No spending yet" text="Expenses you add this month will show up here." /> : <CategoryBars data={cats} limit={6} />}
+        </Card>
+
+        <Card title="Savings goals" aside={<Link to="/savings" className="link">Open savings</Link>}>
+          {data.goals.length === 0 ? (
+            <Empty icon={<PiggyBank size={22} />} title="No goals yet" text="Create a goal on the Savings page and track your progress here." />
+          ) : (
+            <ul className="mini-goals">
+              {data.goals.slice(0, 4).map((g) => {
+                const saved = goalSaved(data, g.id);
+                const pct = Math.min(100, (saved / g.target) * 100);
+                return (
+                  <li key={g.id}>
+                    <div className="cat-bars-text">
+                      <span>{g.name}</span>
+                      <span className="num">{fmt(saved)} <span className="muted">/ {fmt(g.target)}</span></span>
+                    </div>
+                    <div className="progress"><span style={{ width: `${pct}%` }} className={pct >= 100 ? 'done' : ''} /></div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Card>
+
+      </div>
     </div>
   );
 }

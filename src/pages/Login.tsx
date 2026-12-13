@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { Eye, EyeOff, LockKeyhole, Wallet } from 'lucide-react';
+import { Eye, EyeOff, LockKeyhole, Wallet } from '../components/icons';
+import { Link } from 'react-router-dom';
 import { useCloud } from '../lib/store';
 
 type Mode = 'in' | 'up' | 'forgot' | 'newpass';
@@ -66,6 +67,10 @@ export default function Login({ setNewPassword = false }: { setNewPassword?: boo
 
   return (
     <div className="login">
+      <figure className="login-demo" aria-label="A real screenshot of the dashboard with sample data">
+        <img src={`${import.meta.env.BASE_URL}demo-dashboard.jpg`} alt="The Expense Tracker dashboard: current balance, this month's figures, payments that need attention and where your balance will end up." width={800} height={506} />
+        <figcaption>The dashboard, shown with sample data. Balance, what&rsquo;s due, and where you&rsquo;ll end up, on one page.</figcaption>
+      </figure>
       <div className="login-card">
         <div className="login-brand">
           <span className="brand-mark" aria-hidden="true">
@@ -135,6 +140,13 @@ export default function Login({ setNewPassword = false }: { setNewPassword?: boo
 
         <p className="login-foot muted small">
           <LockKeyhole size={13} /> Only you can see your data. It is stored in your private account.
+        </p>
+        <p className="login-legal muted small">
+          {mode === 'up' ? 'By creating an account you agree to the ' : ''}
+          <Link to="/terms">{mode === 'up' ? 'Terms' : 'Terms of use'}</Link>
+          {mode === 'up' ? ' and ' : ' · '}
+          <Link to="/privacy">{mode === 'up' ? 'Privacy policy' : 'Privacy policy'}</Link>
+          {mode === 'up' ? '.' : ''}
         </p>
       </div>
     </div>

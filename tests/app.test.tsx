@@ -103,8 +103,8 @@ function useEverything(rng: Rng) {
   fireEvent.keyDown(document, { key: 'Escape' });
   expect($('.modal')).toBeNull();
 
-  if ($('.hero-edit')) {
-    fireEvent.click($('.hero-edit')!);
+  if ($('.ledger-edit')) {
+    fireEvent.click($('.ledger-edit')!);
     typeInto('#bal', String(rng.int(-5000, 900000)));
     submit('bal-form');
   }
@@ -259,7 +259,7 @@ describe('the whole app, clicked through end to end', () => {
     render(<App />);
     expectHealthy('welcome');
     fireEvent.click([...$$('.btn')].find((b) => b.textContent?.includes('Load sample data'))!);
-    expect(text('.hero-value')).toMatch(/^Rs /);
+    expect(text('.ledger-value')).toMatch(/^Rs /);
     useEverything(makeRng(SEED));
     expect(errors).toEqual([]);
   });
@@ -352,12 +352,12 @@ describe('things that go wrong in real life', () => {
   it('two tabs open: a change in the other tab shows up here', () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(ops.setBalance(emptyData(), 1000)));
     render(<App />);
-    expect(text('.hero-value')).toBe('Rs 1,000');
+    expect(text('.ledger-value')).toBe('Rs 1,000');
     const other = JSON.stringify(ops.setBalance(emptyData(), 777777));
     act(() => {
       window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEY, newValue: other }));
     });
-    expect(text('.hero-value')).toBe('Rs 777,777');
+    expect(text('.ledger-value')).toBe('Rs 777,777');
     expect(errors).toEqual([]);
   });
 

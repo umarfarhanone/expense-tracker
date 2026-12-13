@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Plus, Receipt, Wallet } from 'lucide-react';
+import { Check, Plus, Receipt, Wallet } from '../components/icons';
 import { useSettle } from '../components/settle';
 import { Card, CategoryIcon, Empty, Segmented, Stat, Switch } from '../components/ui';
 import { useUI } from '../components/uiContext';
@@ -131,7 +131,7 @@ export default function RecurringPage({ kind }: { kind: Kind }) {
                         <span className="num strong">{fmt(r.amount)}</span>
                         <span className="row-sub">{FREQUENCY_SUFFIX[r.frequency]}</span>
                       </td>
-                      <td className="hide-sm muted">{next ? fmtDate(next, next.getFullYear() !== f.today.getFullYear()) : '—'}</td>
+                      <td className="hide-sm muted">{next ? fmtDate(next, next.getFullYear() !== f.today.getFullYear()) : 'Not due'}</td>
                       <td onClick={(e) => canPay && e.stopPropagation()}>
                         <div className="pay-cell">
                           {partial && o ? (

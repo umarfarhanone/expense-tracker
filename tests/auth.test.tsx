@@ -95,7 +95,7 @@ describe('login screen', () => {
     auth.state.session = { user: { id: 'u1', email: 'me@example.com' } };
     render(<App />);
     await flush();
-    expect($('.hero-value')?.textContent).toBe('Rs 4,321');
+    expect($('.ledger-value')?.textContent).toBe('Rs 4,321');
   });
 
   it('sign-up that needs email confirmation says so', async () => {
