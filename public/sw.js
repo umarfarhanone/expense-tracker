@@ -1,5 +1,5 @@
 /* Expense Tracker service worker: offline support + payment reminders. Plain JS, no build step. */
-const APP_CACHE = 'et-app-v2';
+const APP_CACHE = 'et-app-v3';
 const DATA_CACHE = 'et-reminders';
 const scope = self.registration.scope; // e.g. https://user.github.io/expense-tracker/
 const INDEX = scope; // the app shell

@@ -68,7 +68,7 @@ export default function Login({ setNewPassword = false }: { setNewPassword?: boo
   return (
     <div className="login">
       <figure className="login-demo" aria-label="A real screenshot of the dashboard with sample data">
-        <img src={`${import.meta.env.BASE_URL}demo-dashboard.jpg`} alt="The Expense Tracker dashboard: current balance, this month's figures, payments that need attention and where your balance will end up." width={800} height={506} />
+        <img src={`${import.meta.env.BASE_URL}demo-dashboard.jpg`} alt="The Expense Tracker dashboard: current balance, this month's figures, payments that need attention and where your balance will end up." width={799} height={506} />
         <figcaption>The dashboard, shown with sample data. Balance, what&rsquo;s due, and where you&rsquo;ll end up, on one page.</figcaption>
       </figure>
       <div className="login-card">

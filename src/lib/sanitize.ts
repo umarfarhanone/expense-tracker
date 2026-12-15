@@ -23,7 +23,7 @@ function fallbackId() {
   return typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36);
 }
 
-export const DEFAULT_SETTINGS: Settings = { theme: 'system', userName: '', balanceAdjustment: 0, remindDaysBefore: 2, updatedAt: 0 };
+export const DEFAULT_SETTINGS: Settings = { theme: 'light', userName: '', balanceAdjustment: 0, remindDaysBefore: 2, updatedAt: 0 };
 
 const objects = (v: unknown): Record<string, unknown>[] =>
   Array.isArray(v) ? (v.filter((x) => x && typeof x === 'object' && !Array.isArray(x)) as Record<string, unknown>[]) : [];
@@ -111,7 +111,7 @@ export function sanitize(input: unknown): AppData | null {
 
   const st = (x.settings && typeof x.settings === 'object' ? x.settings : {}) as Partial<Settings>;
   const settings: Settings = {
-    theme: THEMES.includes(st.theme as ThemePref) ? (st.theme as ThemePref) : 'system',
+    theme: THEMES.includes(st.theme as ThemePref) ? (st.theme as ThemePref) : 'light',
     userName: str(st.userName, ''),
     balanceAdjustment: typeof st.balanceAdjustment === 'number' && Number.isFinite(st.balanceAdjustment) ? st.balanceAdjustment : 0,
     remindDaysBefore: typeof st.remindDaysBefore === 'number' && st.remindDaysBefore >= 0 && st.remindDaysBefore <= 30 ? Math.round(st.remindDaysBefore) : 2,

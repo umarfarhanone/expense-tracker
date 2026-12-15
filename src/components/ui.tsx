@@ -24,11 +24,36 @@ export function Card({ title, aside, children, className = '' }: { title?: React
   );
 }
 
-export function Stat({ label, value, sub, tone }: { label: string; value: string; sub?: ReactNode; icon?: ReactNode; tone?: 'pos' | 'neg' }) {
+export function Stat({
+  label,
+  value,
+  sub,
+  icon,
+  tone,
+  meter,
+}: {
+  label: string;
+  value: string;
+  sub?: ReactNode;
+  icon?: ReactNode;
+  tone?: 'pos' | 'neg';
+  /** Optional progress: a share from 0 to 1 and what it means. */
+  meter?: { value: number; label: string };
+}) {
+  const pct = meter ? Math.round(Math.max(0, Math.min(1, meter.value)) * 100) : 0;
   return (
     <div className="stat">
-      <span className="stat-label">{label}</span>
+      <div className="stat-top">
+        <span className="stat-label">{label}</span>
+        {icon && <span className={`stat-icon ${tone ?? ''}`}>{icon}</span>}
+      </div>
       <div className={`stat-value ${tone ?? ''}`}>{value}</div>
+      {meter && (
+        <div className="stat-meter" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={meter.label}>
+          <span className="progress"><span style={{ width: `${pct}%` }} /></span>
+          <span className="stat-meter-label">{meter.label}</span>
+        </div>
+      )}
       {sub && <div className="stat-sub">{sub}</div>}
     </div>
   );

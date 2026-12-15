@@ -1,8 +1,7 @@
 import type { ReactNode, SVGProps } from 'react';
 
 /**
- * The app's own icon set: drawn on a 24px grid with square line ends and sharp joins,
- * to match the flat, ruled look of the rest of the interface.
+ * The app's own icon set: drawn on a 24px grid with round line ends and joins.
  */
 export type IconProps = Omit<SVGProps<SVGSVGElement>, 'children'> & { size?: number; strokeWidth?: number };
 export type Icon = (p: IconProps) => ReactNode;
@@ -17,8 +16,8 @@ function make(paths: ReactNode): Icon {
         fill="none"
         stroke="currentColor"
         strokeWidth={strokeWidth}
-        strokeLinecap="square"
-        strokeLinejoin="miter"
+        strokeLinecap="round"
+        strokeLinejoin="round"
         aria-hidden="true"
         focusable="false"
         {...rest}

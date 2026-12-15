@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowDownLeft, ArrowUpRight, BellRing, CalendarClock, Check, ChevronRight, Pencil, PiggyBank, Tv, Wallet } from '../components/icons';
+import { ArrowDownLeft, ArrowUpRight, BellRing, CalendarClock, Check, ChevronRight, Leaf, Pencil, PiggyBank, Tv, Wallet } from '../components/icons';
 import { CategoryBars, ForecastChart } from '../components/charts';
 import { useSettle } from '../components/settle';
 import { Card, CategoryIcon, Empty, Stat } from '../components/ui';
@@ -11,6 +11,9 @@ import { goalSaved } from '../lib/ops';
 import { sampleData } from '../lib/sample';
 import { useCloud, useStore } from '../lib/store';
 import type { Occurrence } from '../lib/schedule';
+
+const share = (part: number, whole: number) => (whole > 0 ? part / whole : 0);
+const pctOf = (part: number, whole: number) => (whole > 0 ? `${Math.round(Math.min(1, part / whole) * 100)}%` : '0%');
 
 function UpcomingRow({ o, today }: { o: Occurrence; today: Date }) {
   const settle = useSettle();
@@ -129,24 +132,52 @@ export default function Dashboard() {
       <div className="dash-col">
         <section className="ledger" aria-label="Balance">
           <div className="ledger-top">
-            <div>
+            <div className="ledger-main">
               <span className="ledger-label">Current balance</span>
               <span className="ledger-value">{fmt(f.balance)}</span>
-              <p className="ledger-line">
-                Expected after everything <strong>{fmt(f.expectedAll)}</strong>{' '}
-                <span className={delta >= 0 ? 'pos' : 'neg'}>({delta >= 0 ? '+' : '−'}{fmt(Math.abs(delta))})</span>
-              </p>
+              <div className="ledger-chips">
+                <span className="ledger-chip">Expected after everything <strong>{fmt(f.expectedAll)}</strong></span>
+                <span className={`ledger-chip ${delta >= 0 ? 'pos' : 'neg'}`}>
+                  {delta >= 0 ? <ArrowUpRight size={14} /> : <ArrowDownLeft size={14} />}
+                  {fmt(Math.abs(delta))} {delta >= 0 ? 'more' : 'less'}
+                </span>
+              </div>
               <p className="ledger-note">{fmt(f.savingsPot)} in savings · {fmt(f.netWorth)} in total</p>
             </div>
             <button type="button" className="btn btn-sm ledger-edit" onClick={ui.openBalance}>
-              <Pencil size={14} /> Update
+              <Pencil size={14} /> <span className="label">Update</span>
             </button>
           </div>
-          <div className="stats">
-            <Stat label="Received this month" value={fmt(f.received)} sub={<>{fmt(f.pendingIncome)} still expected</>} />
-            <Stat label="Spent this month" value={fmt(f.spent)} sub={<>{fmt(f.pendingExpense)} still to pay</>} />
-            <Stat label="Saved this month" value={fmt(f.savedThisMonth)} tone={f.savedThisMonth >= 0 ? 'pos' : 'neg'} sub={<>{fmt(f.savingsPot)} in savings</>} />
-            <Stat label="Passive income" value={fmt(f.monthlyPassive)} sub={<>per month · {fmt(f.passiveReceived)} received</>} />
+          <div className="stats ledger-stats">
+            <Stat
+              label="Received this month"
+              value={fmt(f.received)}
+              icon={<ArrowDownLeft size={16} />}
+              meter={{ value: share(f.received, f.received + f.pendingIncome), label: `${pctOf(f.received, f.received + f.pendingIncome)} of expected` }}
+              sub={<>{fmt(f.pendingIncome)} still expected</>}
+            />
+            <Stat
+              label="Spent this month"
+              value={fmt(f.spent)}
+              icon={<ArrowUpRight size={16} />}
+              meter={{ value: share(f.spent, f.spent + f.pendingExpense), label: `${pctOf(f.spent, f.spent + f.pendingExpense)} of planned` }}
+              sub={<>{fmt(f.pendingExpense)} still to pay</>}
+            />
+            <Stat
+              label="Saved this month"
+              value={fmt(f.savedThisMonth)}
+              tone={f.savedThisMonth >= 0 ? 'pos' : 'neg'}
+              icon={<PiggyBank size={16} />}
+              meter={{ value: share(Math.max(0, f.savedThisMonth), f.received), label: `${pctOf(Math.max(0, f.savedThisMonth), f.received)} of income` }}
+              sub={<>{fmt(f.savingsPot)} in savings</>}
+            />
+            <Stat
+              label="Passive income"
+              value={fmt(f.monthlyPassive)}
+              icon={<Leaf size={16} />}
+              meter={{ value: share(f.passiveReceived, f.monthlyPassive), label: `${pctOf(f.passiveReceived, f.monthlyPassive)} received` }}
+              sub={<>per month · {fmt(f.passiveReceived)} received</>}
+            />
           </div>
         </section>
 

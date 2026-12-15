@@ -59,8 +59,8 @@ export function MonthlyBars({ data, height = 280 }: { data: MonthTotal[]; height
           <XAxis dataKey="label" tick={axisTick} tickLine={false} axisLine={{ stroke: 'var(--axis)' }} tickMargin={8} />
           <YAxis tick={axisTick} tickLine={false} axisLine={false} tickFormatter={fmtCompact} width={72} />
           <Tooltip content={<ChartTooltip />} cursor={{ fill: 'var(--hover)' }} />
-          <Bar dataKey="income" name="Income" fill="var(--series-1)" radius={[1, 1, 0, 0]} maxBarSize={28} isAnimationActive={false} />
-          <Bar dataKey="expense" name="Expenses" fill="var(--series-2)" radius={[1, 1, 0, 0]} maxBarSize={28} isAnimationActive={false} />
+          <Bar dataKey="income" name="Income" fill="var(--series-1)" radius={[6, 6, 0, 0]} maxBarSize={28} isAnimationActive={false} />
+          <Bar dataKey="expense" name="Expenses" fill="var(--series-2)" radius={[6, 6, 0, 0]} maxBarSize={28} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -77,7 +77,7 @@ export function SavingsBars({ data, height = 260 }: { data: MonthTotal[]; height
           <XAxis dataKey="label" tick={axisTick} tickLine={false} axisLine={{ stroke: 'var(--axis)' }} tickMargin={8} />
           <YAxis tick={axisTick} tickLine={false} axisLine={false} tickFormatter={fmtCompact} width={72} />
           <Tooltip content={<ChartTooltip />} cursor={{ fill: 'var(--hover)' }} />
-          <Bar dataKey="net" name="Saved" fill="var(--series-1)" radius={[1, 1, 1, 1]} maxBarSize={32} isAnimationActive={false} />
+          <Bar dataKey="net" name="Saved" fill="var(--series-1)" radius={[6, 6, 6, 6]} maxBarSize={32} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
     </div>
