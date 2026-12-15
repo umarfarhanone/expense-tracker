@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
-import { tagFor } from '../lib/categories';
+import { iconFor, tagFor } from '../lib/categories';
 import type { Kind } from '../lib/types';
 
 export function CategoryIcon({ kind, category, size = 'md' }: { kind: Kind; category: string; size?: 'sm' | 'md' }) {
+  const Glyph = iconFor(kind, category);
   return (
     <span className={`cat-icon ${kind} ${size}`} aria-hidden="true">
-      {tagFor(kind, category)}
+      {Glyph ? <Glyph size={size === 'sm' ? 15 : 18} /> : tagFor(category)}
     </span>
   );
 }

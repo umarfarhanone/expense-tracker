@@ -1,13 +1,14 @@
 import type { ReactNode, SVGProps } from 'react';
 
 /**
- * The app's own icon set: drawn on a 24px grid with round line ends and joins.
+ * The app's own icon set. Drawn on a 24px grid with a 1.75 stroke, round ends and joins,
+ * and rounded corners, so every icon has the same weight and feel.
  */
 export type IconProps = Omit<SVGProps<SVGSVGElement>, 'children'> & { size?: number; strokeWidth?: number };
 export type Icon = (p: IconProps) => ReactNode;
 
 function make(paths: ReactNode): Icon {
-  return function Glyph({ size = 18, strokeWidth = 1.6, ...rest }: IconProps) {
+  return function Glyph({ size = 18, strokeWidth = 1.75, ...rest }: IconProps) {
     return (
       <svg
         width={size}
@@ -28,55 +29,102 @@ function make(paths: ReactNode): Icon {
   };
 }
 
+/** A small filled dot (keyholes, clasps, calendar days). */
+const dot = (cx: number, cy: number, r = 1) => <circle cx={cx} cy={cy} r={r} fill="currentColor" stroke="none" />;
+
+/* ---------- Actions ---------- */
 export const Plus = make(<path d="M12 5v14M5 12h14" />);
-export const X = make(<path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />);
-export const Check = make(<path d="M5 12.5l4.5 4.5L19 7.5" />);
-export const ChevronRight = make(<path d="M10 6l6 6-6 6" />);
-export const ArrowUpRight = make(<path d="M7.5 16.5l9-9M9 7.5h7.5V15" />);
-export const ArrowDownLeft = make(<path d="M16.5 7.5l-9 9M15 16.5H7.5V9" />);
-export const ArrowLeftRight = make(<path d="M4 8h15M15.5 4.5L19 8l-3.5 3.5M20 16H5M8.5 12.5L5 16l3.5 3.5" />);
-export const ArrowDownToLine = make(<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14" />);
-export const ArrowUpFromLine = make(<path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 20h14" />);
+export const X = make(<path d="M6 6l12 12M18 6L6 18" />);
+export const Check = make(<path d="M4.5 12.5l5 5L19.5 7" />);
+export const ChevronRight = make(<path d="M9.5 5.5L16 12l-6.5 6.5" />);
+export const Pencil = make(<><path d="M15.2 4.8a2.1 2.1 0 0 1 3 3L8.5 17.5 4 19l1.5-4.5z" /><path d="M13.5 6.5l4 4" /></>);
+export const Search = make(<><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></>);
+export const Menu = make(<path d="M4 7h16M4 12h16M4 17h11" />);
+export const RefreshCw = make(<path d="M20 11.5A8 8 0 0 0 5.6 7.2M4 12.5a8 8 0 0 0 14.4 4.3M20 4v5h-5M4 20v-5h5" />);
+export const RotateCcw = make(<path d="M4 12a8 8 0 1 0 2.35-5.65L4 8.7M4 4v4.7h4.7" />);
+export const LogOut = make(<path d="M10 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20H10M15 8l4 4-4 4M19 12H9.5" />);
+
+/* ---------- Arrows ---------- */
+export const ArrowUpRight = make(<path d="M7 17L17 7M8.5 7H17v8.5" />);
+export const ArrowDownLeft = make(<path d="M17 7L7 17M15.5 17H7V8.5" />);
+export const ArrowLeftRight = make(<path d="M4 8.5h15.5M16 5l3.5 3.5L16 12M20 15.5H4.5M8 12l-3.5 3.5L8 19" />);
+export const ArrowDownToLine = make(<path d="M12 3.5v11.5M7.5 10.5L12 15l4.5-4.5M5 20h14" />);
+export const ArrowUpFromLine = make(<path d="M12 15V3.5M7.5 8L12 3.5 16.5 8M5 20h14" />);
 export const Download = ArrowDownToLine;
 export const Upload = ArrowUpFromLine;
 
-const bell = <path d="M6 17v-6a6 6 0 0 1 12 0v6l1.5 1.5h-15zM10 21h4" />;
+/* ---------- Status ---------- */
+const bell = <><path d="M18 16.5V11a6 6 0 1 0-12 0v5.5L4.5 18h15z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></>;
 export const Bell = make(bell);
-export const BellRing = make(<>{bell}<path d="M3 9.5c.4-2.2 1.4-4 3-5.3M21 9.5c-.4-2.2-1.4-4-3-5.3" /></>);
-export const BellOff = make(<>{bell}<path d="M4 4l16 16" /></>);
-
-export const CalendarClock = make(<path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5v4M15.5 3.5v4M8 14.5h2M14 14.5h2M8 17h2" />);
-export const ChartColumn = make(<path d="M4 20h16M7 16.5v-5M12 16.5v-9M17 16.5v-7" />);
-
-const cloud = <path d="M7 18.5h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.1 9.6 4.45 4.45 0 0 0 7 18.5z" />;
+export const BellRing = make(<>{bell}<path d="M2.8 8.5A9 9 0 0 1 5.2 3.8M21.2 8.5a9 9 0 0 0-2.4-4.7" /></>);
+export const BellOff = make(<>{bell}<path d="M3 3l18 18" /></>);
+export const AlertTriangle = make(<><path d="M10.3 4.3L2.9 17.4a2 2 0 0 0 1.7 3h14.8a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z" /><path d="M12 9.5v4" />{dot(12, 16.9)}</>);
+const cloud = <path d="M7 19h10.5a4.2 4.2 0 0 0 .6-8.35 6.2 6.2 0 0 0-11.9 1.6A3.4 3.4 0 0 0 7 19z" />;
 export const Cloud = make(cloud);
-export const CloudOff = make(<>{cloud}<path d="M4 4l16 16" /></>);
-export const RefreshCw = make(<path d="M19.5 12a7.5 7.5 0 0 1-13.2 4.9M4.5 12a7.5 7.5 0 0 1 13.2-4.9M18 3.5v4h-4M6 20.5v-4h4" />);
-export const RotateCcw = make(<path d="M5 12.5A7 7 0 1 0 7.2 7M4.5 3.5V8h4.5" />);
+export const CloudOff = make(<>{cloud}<path d="M3 3l18 18" /></>);
+export const Eye = make(<><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" /></>);
+export const EyeOff = make(
+  <path d="M3 3l18 18M10.6 5.6c.45-.07.92-.1 1.4-.1 6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-2.7 3.5M6.6 6.6C4 8.3 2.5 12 2.5 12s3.5 6.5 9.5 6.5c1.9 0 3.6-.6 5-1.5M9.9 9.9a3 3 0 0 0 4.2 4.2" />,
+);
+export const LockKeyhole = make(<><rect x="4.5" y="10.5" width="15" height="10" rx="2.5" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5" /></>);
 
-const eye = <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9.25a2.75 2.75 0 1 1 0 5.5 2.75 2.75 0 0 1 0-5.5z" />;
-export const Eye = make(eye);
-export const EyeOff = make(<>{eye}<path d="M4 4l16 16" /></>);
-
-/** Money owed: two entries passing between people. */
-export const HandCoins = make(<path d="M3.5 7.5h11M11 4l3.5 3.5L11 11M20.5 16.5h-11M13 13l-3.5 3.5L13 20M18 4.5v6M6 13.5v6" />);
-export const LayoutDashboard = make(<path d="M3.5 11L12 4l8.5 7M6 9v11h12V9M10 20v-5.5h4V20" />);
-export const LockKeyhole = make(<path d="M5 10.5h14V20H5zM8 10.5V7.5a4 4 0 0 1 8 0v3M12 14v2.5" />);
-export const LogOut = make(<path d="M10 4H5v16h5M14.5 8l4 4-4 4M18.5 12H9" />);
-export const Menu = make(<path d="M4 7h16M4 12h16M4 17h16" />);
-export const Monitor = make(<path d="M3.5 4.5h17v11h-17zM8 19.5h8M12 15.5v4" />);
-export const Moon = make(<path d="M19.5 14.5A7.5 7.5 0 1 1 9.5 4.5a6 6 0 0 0 10 10z" />);
-export const Sun = make(<path d="M12 8.25a3.75 3.75 0 1 1 0 7.5 3.75 3.75 0 0 1 0-7.5zM12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.75 1.75M16.95 16.95l1.75 1.75M5.3 18.7l1.75-1.75M16.95 7.05l1.75-1.75" />);
-export const Pencil = make(<path d="M4 20h4L19 9l-4-4L4 16zM12.5 7.5l4 4" />);
-/** Savings: a safe with a dial. */
-export const PiggyBank = make(<path d="M4 5h16v13H4zM7 18v2.5M17 18v2.5M12 8.75a2.75 2.75 0 1 1 0 5.5 2.75 2.75 0 0 1 0-5.5zM12 8.75v-1M17 9.5v4" />);
-export const Receipt = make(<path d="M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 21zM9 8h6M9 11.5h6M9 15h3.5" />);
-export const Search = make(<path d="M10.5 4.5a6 6 0 1 1 0 12 6 6 0 0 1 0-12zM15 15l5 5" />);
-export const Settings = make(<path d="M4 7h9M17 7h3M15 4.5v5M4 17h3M11 17h9M9 14.5v5" />);
-export const Smartphone = make(<path d="M7 3h10v18H7zM11 18h2" />);
-export const Target = make(<path d="M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM12 8.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM12 11.5v1" />);
-export const Tv = make(<path d="M3 7h18v12H3zM8 3l4 4 4-4" />);
-export const Wallet = make(<path d="M4 6.5h13.5V9M4 6.5V19h16V9H4M15.5 14h1.5" />);
-export const AlertTriangle = make(<path d="M12 4l9 16H3zM12 10v4.5M12 17v.5" />);
+/* ---------- Navigation and places ---------- */
+export const LayoutDashboard = make(
+  <><rect x="3.5" y="3.5" width="7.5" height="9" rx="2" /><rect x="13" y="3.5" width="7.5" height="5.5" rx="2" /><rect x="13" y="11" width="7.5" height="9.5" rx="2" /><rect x="3.5" y="14.5" width="7.5" height="6" rx="2" /></>,
+);
+/** Money owed: an open hand holding a coin. */
+export const HandCoins = make(
+  <><circle cx="15.5" cy="6.5" r="3" /><path d="M2.5 13.5H6l3.2-1.5h4.3a1.75 1.75 0 0 1 0 3.5H10.5" /><path d="M13.5 15.5l4.8-2.3a1.8 1.8 0 0 1 1.7 3.1L13.8 20H2.5" /></>,
+);
+export const Wallet = make(
+  <><path d="M18.5 7.5V6a2 2 0 0 0-2-2H5.5A2.5 2.5 0 0 0 3 6.5" /><path d="M3 6.5v11A2.5 2.5 0 0 0 5.5 20H19a2 2 0 0 0 2-2V9.5a2 2 0 0 0-2-2H5.5A2.5 2.5 0 0 1 3 5" />{dot(16.5, 13.75, 1.15)}</>,
+);
+export const Receipt = make(<><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16l-3-2-3 2-3-2z" /><path d="M9.5 8h5M9.5 11.5h5M9.5 15h3" /></>);
+/** Savings: a piggy bank. */
+export const PiggyBank = make(
+  <><path d="M5 12a6.5 6 0 0 1 6.5-6h2.2a6.4 6 0 0 1 3.9 1.3L20 6v3.2a6 6 0 0 1 .9 1.8H22v3.5h-1.4a6.2 6.2 0 0 1-2.6 2.8V20h-3v-1.5h-4V20H8v-2.9A6 6 0 0 1 5 12z" /><path d="M10 9h3.5M5 11.5c-1.2 0-2-.8-2-2" />{dot(16.5, 11, 0.9)}</>,
+);
+export const ChartColumn = make(<><path d="M3.5 20.5h17" /><rect x="5" y="11" width="3.5" height="6.5" rx="1" /><rect x="10.25" y="5.5" width="3.5" height="12" rx="1" /><rect x="15.5" y="8.5" width="3.5" height="9" rx="1" /></>);
+/** Settings: three sliders. */
+export const Settings = make(
+  <><path d="M4 6.5h9M17 6.5h3M4 12h3M11 12h9M4 17.5h11M19 17.5h1" /><circle cx="15" cy="6.5" r="2" /><circle cx="9" cy="12" r="2" /><circle cx="17" cy="17.5" r="2" /></>,
+);
+export const CalendarClock = make(
+  <><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4" />{dot(8, 14)}{dot(12, 14)}{dot(16, 14)}{dot(8, 17.3)}{dot(12, 17.3)}</>,
+);
+export const Target = make(<><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="5" />{dot(12, 12, 1.6)}</>);
 /** Passive income: a sprout. */
-export const Leaf = make(<path d="M12 20v-8M12 12c0-4 2.5-6.5 7-6.5 0 4.5-2.5 6.5-7 6.5zM12 14.5c0-3-2-5-6-5 0 3.5 2 5 6 5z" />);
+export const Leaf = make(<path d="M12 21v-9M12 12c0-4.5 2.8-7.5 8-7.5 0 5-2.8 7.5-8 7.5zM12 14.5c0-3.5-2.4-6-6.5-6 0 4 2.4 6 6.5 6z" />);
+
+/* ---------- Devices and appearance ---------- */
+export const Monitor = make(<><rect x="3" y="4" width="18" height="12.5" rx="2" /><path d="M8.5 20.5h7M12 16.5v4" /></>);
+export const Smartphone = make(<><rect x="6.5" y="2.5" width="11" height="19" rx="2.5" /><path d="M11 18.5h2" /></>);
+export const Tv = make(<><rect x="3" y="6.5" width="18" height="13" rx="2.5" /><path d="M8 2.5l4 4 4-4" /></>);
+export const Moon = make(<path d="M20 14.2A8.5 8.5 0 1 1 9.8 4a6.8 6.8 0 0 0 10.2 10.2z" />);
+export const Sun = make(
+  <><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" /></>,
+);
+
+/* ---------- Categories ---------- */
+export const House = make(<path d="M3.5 10.5L12 3.5l8.5 7M5.5 9v10.5a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9M10 20.5V15h4v5.5" />);
+export const Bolt = make(<path d="M13 2.5L4.5 13.5H11l-1 8 8.5-11H12z" />);
+export const Cart = make(<><path d="M2.5 3.5h2.2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.3a1.5 1.5 0 0 0 1.45-1.1L20.5 7.5H5.8" /><circle cx="9" cy="19.5" r="1.3" /><circle cx="17" cy="19.5" r="1.3" /></>);
+export const Utensils = make(<path d="M7 3v7a2 2 0 0 0 2 2v9M11 3v7a2 2 0 0 1-2 2M9 3v6M17 21V3c-2 1.5-3 4-3 7v3h3" />);
+export const Car = make(<><path d="M3.5 15v-2.5l1.8-4.6a2 2 0 0 1 1.9-1.4h9.6a2 2 0 0 1 1.9 1.4l1.8 4.6V15a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 15zM3.5 12.5h17M6.5 16.5v2M17.5 16.5v2" />{dot(7.5, 14.3, 0.9)}{dot(16.5, 14.3, 0.9)}</>);
+export const Heart = make(<path d="M12 20s-7.5-4.6-8.5-9.5A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 3.7C19.5 15.4 12 20 12 20z" />);
+export const GradCap = make(<path d="M2.5 9L12 4.5 21.5 9 12 13.5zM6.5 11v5c1.5 1.5 3.5 2.3 5.5 2.3s4-.8 5.5-2.3v-5M21.5 9v5" />);
+export const Bag = make(<path d="M5 7.5h14l-1 12.5a1.5 1.5 0 0 1-1.5 1.4h-9A1.5 1.5 0 0 1 6 20zM9 10V6.5a3 3 0 0 1 6 0V10" />);
+export const Ticket = make(<path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h14a1.5 1.5 0 0 1 1.5 1.5V10a2 2 0 0 0 0 4v2.5A1.5 1.5 0 0 1 19 18H5a1.5 1.5 0 0 1-1.5-1.5V14a2 2 0 0 0 0-4zM14.5 6v2M14.5 11v2M14.5 16v2" />);
+export const Shield = make(<path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6zM9 12l2 2 4-4" />);
+export const Landmark = make(<path d="M3 9.5L12 4l9 5.5zM3.5 20.5h17M6 10.5v7M10 10.5v7M14 10.5v7M18 10.5v7" />);
+export const Users = make(<><circle cx="9" cy="8" r="3.2" /><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5" /><circle cx="17" cy="9" r="2.5" /><path d="M16.5 14.6c2.6.2 4.5 2 4.5 4.9" /></>);
+export const Dots = make(<>{dot(6, 12, 1.4)}{dot(12, 12, 1.4)}{dot(18, 12, 1.4)}</>);
+export const Briefcase = make(<><rect x="3" y="7" width="18" height="13" rx="2.5" /><path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7M3 12.5h18" /></>);
+export const Laptop = make(<><rect x="5" y="4.5" width="14" height="10.5" rx="1.5" /><path d="M2.5 19h19" /></>);
+export const Store = make(<path d="M4.5 11v9.5h15V11M3 9.5L4.5 4h15L21 9.5a2.25 2.25 0 0 1-4.5.5 2.25 2.25 0 0 1-4.5 0 2.25 2.25 0 0 1-4.5 0A2.25 2.25 0 0 1 3 9.5zM10 20.5V16h4v4.5" />);
+export const TrendUp = make(<path d="M3 17l6-6 4 4 8-8M15 7h6v6" />);
+export const Building = make(<><rect x="5" y="3" width="14" height="18" rx="1.5" /><path d="M9 7.5h1M14 7.5h1M9 11.5h1M14 11.5h1M10.5 21v-4h3v4" /></>);
+export const Play = make(<><rect x="3" y="5.5" width="18" height="13" rx="3" /><path d="M10 9.5v5l4.5-2.5z" /></>);
+export const Percent = make(<><path d="M19 5L5 19" /><circle cx="7" cy="7" r="2.3" /><circle cx="17" cy="17" r="2.3" /></>);
+export const Gift = make(<><rect x="3.5" y="8" width="17" height="4" rx="1" /><path d="M5 12v7.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V12M12 8v12.5M12 8C10.5 5 7 4.5 7 6.5S10 8 12 8zM12 8c1.5-3 5-3.5 5-1.5S14 8 12 8z" /></>);
+export const Coins = make(<><path d="M3.5 7c0-1.4 2.9-2.5 6.5-2.5s6.5 1.1 6.5 2.5-2.9 2.5-6.5 2.5S3.5 8.4 3.5 7zM3.5 7v4.5c0 1.4 2.9 2.5 6.5 2.5M3.5 11.5V16c0 1.4 2.9 2.5 6.5 2.5M16.5 7v2" /><circle cx="16.5" cy="15" r="4.5" /></>);
