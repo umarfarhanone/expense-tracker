@@ -1,10 +1,11 @@
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowDownLeft, ArrowUpRight, BellRing, CalendarClock, Check, ChevronRight, Leaf, Pencil, PiggyBank, Tv, Wallet } from '../components/icons';
 import { CategoryBars, ForecastChart } from '../components/charts';
 import { useSettle } from '../components/settle';
-import { Card, CategoryIcon, Empty, Stat } from '../components/ui';
+import { Card, CategoryIcon, Empty, Segmented, Stat } from '../components/ui';
 import { useUI } from '../components/uiContext';
-import { byDateDesc, categoryTotals, useFinance } from '../lib/finance';
+import { byDateDesc, categoryTotals, periodTotals, useFinance, type Period } from '../lib/finance';
 import { diffDays, fmtDate, fmtMonthLong, relativeDue } from '../lib/dates';
 import { fmt, fmtFlow } from '../lib/money';
 import { goalSaved } from '../lib/ops';
@@ -38,6 +39,94 @@ function UpcomingRow({ o, today }: { o: Occurrence; today: Date }) {
         </span>
       </div>
     </li>
+  );
+}
+
+const PERIODS: { value: Period; label: string }[] = [
+  { value: 'week', label: 'This week' },
+  { value: 'month', label: 'This month' },
+  { value: '30d', label: 'Next 30 days' },
+];
+const PERIOD_WORD: Record<Period, string> = { week: 'this week', month: 'this month', '30d': 'in the next 30 days' };
+
+/** Every total in one place: what's coming in (salary, passive, owed to you), what's going out, and what's left. */
+function TotalsWidget() {
+  const { data } = useStore();
+  const f = useFinance();
+  const [period, setPeriod] = useState<Period>('month');
+  const t = useMemo(() => periodTotals(data, f.today, period), [data, f.today, period]);
+  const word = PERIOD_WORD[period];
+  const parts = [
+    { key: 'regular', label: 'Regular income', value: t.regularIn },
+    { key: 'passive', label: 'Passive income', value: t.passiveIn },
+    { key: 'owed', label: 'Owed to you', value: t.owedIn },
+  ];
+  const range = `${fmtDate(t.from)} to ${fmtDate(t.to)}`;
+  return (
+    <section className="card totals" aria-label="Totals">
+      <header className="totals-head">
+        <div>
+          <h2>Totals</h2>
+          <p className="muted small">{range} · overdue items included</p>
+        </div>
+        <Segmented value={period} options={PERIODS} onChange={setPeriod} label="Period" />
+      </header>
+
+      <div className="totals-figures">
+        <div className="totals-fig in">
+          <span className="totals-fig-label">You&rsquo;ll get</span>
+          <strong>{fmt(t.comingIn)}</strong>
+          <span className="totals-fig-sub">{t.itemsIn} {t.itemsIn === 1 ? 'payment' : 'payments'} still to come</span>
+        </div>
+        <div className="totals-fig out">
+          <span className="totals-fig-label">Going out</span>
+          <strong>{fmt(t.goingOut)}</strong>
+          <span className="totals-fig-sub">{t.itemsOut} {t.itemsOut === 1 ? 'payment' : 'payments'} to make</span>
+        </div>
+        <div className={`totals-fig net ${t.net >= 0 ? 'pos' : 'neg'}`}>
+          <span className="totals-fig-label">Left over</span>
+          <strong>{t.net >= 0 ? '+' : '−'}{fmt(Math.abs(t.net))}</strong>
+          <span className="totals-fig-sub">Balance after: {fmt(t.balanceAfter)}</span>
+        </div>
+      </div>
+
+      {t.comingIn > 0 && (
+        <div className="totals-mix">
+          <div className="totals-bar" role="img" aria-label={parts.map((p) => `${p.label} ${fmt(p.value)}`).join(', ')}>
+            {parts.filter((p) => p.value > 0).map((p) => (
+              <span key={p.key} className={`seg-${p.key}`} style={{ flexGrow: p.value }} />
+            ))}
+          </div>
+          <ul className="totals-legend">
+            {parts.filter((p) => p.value > 0).map((p) => (
+              <li key={p.key}><span className={`dot seg-${p.key}`} />{p.label}<strong>{Math.round((p.value / t.comingIn) * 100)}%</strong></li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div className="totals-cols">
+        <div>
+          <h3 className="totals-group">Coming in {word}</h3>
+          <dl className="totals-list">
+          <div><dt>Regular income</dt><dd className="pos">+ {fmt(t.regularIn)}</dd></div>
+          <div><dt>Passive income</dt><dd className="pos">+ {fmt(t.passiveIn)}</dd></div>
+          <div><dt><Link to="/payments" className="link-plain">Owed to you</Link></dt><dd className="pos">+ {fmt(t.owedIn)}</dd></div>
+          <div className="sub"><dt>Already received{t.receivedPassive > 0 ? ` (incl. ${fmt(t.receivedPassive)} passive)` : ''}</dt><dd>{fmt(t.received)}</dd></div>
+          <div className="total"><dt>Total income {word}</dt><dd>{fmt(t.totalIn)}</dd></div>
+          </dl>
+        </div>
+        <div>
+          <h3 className="totals-group">Going out {word}</h3>
+          <dl className="totals-list">
+          <div><dt><Link to="/expenses" className="link-plain">Bills &amp; subscriptions</Link></dt><dd className="neg">− {fmt(t.billsOut)}</dd></div>
+          <div><dt><Link to="/payments" className="link-plain">You owe</Link></dt><dd className="neg">− {fmt(t.owedOut)}</dd></div>
+          <div className="total"><dt>Total going out</dt><dd>{fmt(t.goingOut)}</dd></div>
+          <div className="total grand"><dt>Left over</dt><dd>{t.net >= 0 ? '+' : '−'} {fmt(Math.abs(t.net))}</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -180,6 +269,8 @@ export default function Dashboard() {
             />
           </div>
         </section>
+
+        <TotalsWidget />
 
         {f.alerts.length > 0 && <AttentionCard alerts={f.alerts} today={f.today} />}
 

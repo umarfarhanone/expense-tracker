@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { addDays, addMonths, endOfMonth, fmtMonthShort, monthKey, parseISO, startOfMonth, todayDate, todayISO } from './dates';
+import { addDays, addMonths, endOfMonth, fmtMonthShort, monthKey, parseISO, startOfMonth, toISO, todayDate, todayISO } from './dates';
 import { SUBSCRIPTIONS } from './categories';
 import { balanceOf, savingsTotal } from './ops';
 import { monthlyEquivalent, nextDue, onceStatus, overdueOnce, paidAmounts, schedule, type Occurrence } from './schedule';
@@ -194,3 +194,91 @@ export function monthlyTotals(txs: Transaction[], n: number, today = todayDate()
 /** Newest first. ISO dates sort correctly as strings, which stays fast with many thousands of rows. */
 export const byDateDesc = (a: { date: string; id: string }, b: { date: string; id: string }) =>
   a.date < b.date ? 1 : a.date > b.date ? -1 : a.id < b.id ? 1 : a.id > b.id ? -1 : 0;
+
+export type Period = 'week' | 'month' | '30d';
+
+export interface PeriodTotals {
+  period: Period;
+  from: Date;
+  to: Date;
+  /** Already arrived in this period (from transactions). */
+  received: number;
+  receivedPassive: number;
+  /** Still to come by the end of the period, overdue included. */
+  regularIn: number;
+  passiveIn: number;
+  owedIn: number;
+  billsOut: number;
+  owedOut: number;
+  comingIn: number;
+  goingOut: number;
+  /** All income for the period: already received plus still to come. */
+  totalIn: number;
+  /** What's still to come minus what's still to go out. */
+  net: number;
+  /** Balance once everything in the period has happened. */
+  balanceAfter: number;
+  itemsIn: number;
+  itemsOut: number;
+}
+
+/** Monday-to-Sunday week containing the date. */
+export const startOfWeek = (d: Date) => addDays(new Date(d.getFullYear(), d.getMonth(), d.getDate()), -((d.getDay() + 6) % 7));
+
+export function periodRange(period: Period, today: Date): { from: Date; to: Date } {
+  if (period === 'week') {
+    const from = startOfWeek(today);
+    return { from, to: addDays(from, 6) };
+  }
+  if (period === 'month') return { from: startOfMonth(today), to: endOfMonth(today) };
+  return { from: new Date(today.getFullYear(), today.getMonth(), today.getDate()), to: addDays(today, 30) };
+}
+
+/**
+ * Everything coming in and going out in a period: what already arrived, plus every
+ * unpaid due date up to the period's end (salary, passive income, money owed both ways),
+ * including anything overdue, since that money is still expected.
+ */
+export function periodTotals(data: AppData, today: Date, period: Period): PeriodTotals {
+  const { from, to } = periodRange(period, today);
+  const paid = paidAmounts(data.transactions);
+  const active = data.recurring.filter((r) => r.active);
+  // Overdue repeating items count from the start of this month; overdue one-time items from any date.
+  const scanFrom = new Date(Math.min(from.getTime(), startOfMonth(today).getTime()));
+  const due = [...overdueOnce(active, paid, scanFrom), ...schedule(active, paid, scanFrom, to)].filter((o) => !o.paid);
+
+  const fromIso = toISO(from);
+  const toIso = toISO(to);
+  const inPeriod = data.transactions.filter((t) => t.kind === 'income' && t.date >= fromIso && t.date <= toIso);
+  const received = sum(inPeriod.map((t) => t.amount));
+  const receivedPassive = sum(inPeriod.filter((t) => t.passive).map((t) => t.amount));
+
+  const inc = due.filter((o) => o.r.kind === 'income');
+  const out = due.filter((o) => o.r.kind === 'expense');
+  const regularIn = remainingOf(inc.filter((o) => !isOnce(o.r) && !o.r.passive));
+  const passiveIn = remainingOf(inc.filter((o) => !isOnce(o.r) && o.r.passive));
+  const owedIn = remainingOf(inc.filter((o) => isOnce(o.r)));
+  const billsOut = remainingOf(out.filter((o) => !isOnce(o.r)));
+  const owedOut = remainingOf(out.filter((o) => isOnce(o.r)));
+  const comingIn = regularIn + passiveIn + owedIn;
+  const goingOut = billsOut + owedOut;
+  return {
+    period,
+    from,
+    to,
+    received,
+    receivedPassive,
+    regularIn,
+    passiveIn,
+    owedIn,
+    billsOut,
+    owedOut,
+    comingIn,
+    goingOut,
+    totalIn: received + comingIn,
+    net: comingIn - goingOut,
+    balanceAfter: balanceOf(data) + comingIn - goingOut,
+    itemsIn: inc.length,
+    itemsOut: out.length,
+  };
+}
